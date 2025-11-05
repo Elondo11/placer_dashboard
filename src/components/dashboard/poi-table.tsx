@@ -89,6 +89,7 @@ export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-[50px]">#</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>DMA</TableHead>
@@ -101,8 +102,9 @@ export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
             </TableHeader>
             <TableBody>
               {pois.length > 0 ? (
-                pois.map((poi) => (
+                pois.map((poi, index) => (
                   <TableRow key={poi.id}>
+                    <TableCell className="font-medium">{(page - 1) * limit + index + 1}</TableCell>
                     <TableCell className="font-medium">{poi.name}</TableCell>
                     <TableCell>{poi.category}</TableCell>
                     <TableCell>{poi.dma}</TableCell>
@@ -126,7 +128,7 @@ export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     No results found.
                   </TableCell>
                 </TableRow>
