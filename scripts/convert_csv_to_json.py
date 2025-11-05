@@ -6,7 +6,7 @@ import uuid
 # --- Configuration ---
 # The path to your input CSV file.
 # The script assumes the CSV has a header row with the following columns:
-# name, chain_name, category, dma, city, state_name, visits, date_opened, date_closed
+# name, chain_name, sub_category, dma, city, state_name, foot_traffic, date_opened, date_closed
 CSV_FILE_PATH = 'data.csv'
 
 # The path to the output JSON file that the application will use.
@@ -46,14 +46,14 @@ def process_csv():
                 try:
                     poi = {
                         # Generate a unique ID for each record
-                        "id": f"poi_{uuid.uuid4()}",
+                        "id": row.get('entity_id', f"poi_{uuid.uuid4()}"),
                         "name": row.get('name', '').strip(),
                         "chain_name": row.get('chain_name', '').strip(),
-                        "category": row.get('category', '').strip(),
+                        "category": row.get('sub_category', '').strip(),
                         "dma": row.get('dma', '').strip(),
                         "city": row.get('city', '').strip(),
                         "state": row.get('state_name', '').strip(),
-                        "visits": int(row.get('visits', 0) or 0),
+                        "visits": int(row.get('foot_traffic', 0) or 0),
                         "status": get_status(row.get('date_opened'), row.get('date_closed'))
                     }
                     pois.append(poi)
