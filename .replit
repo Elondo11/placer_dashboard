@@ -1,8 +1,84 @@
-
-channel = "stable-23.11"
-
+language = "nix"
 [nix]
-enabled = true
-# The nix.channel is now deprecated and this value is read from the top-level channel field.
-# It is preserved here for compatibility with older implementations.
-channel = "stable-23-11"
+channel = "stable-23_11"
+
+[packager]
+afterInstall = "npm install"
+
+[[packager.features]]
+name = "genkit"
+path = "src/ai"
+
+[deployment]
+build = "npm run build"
+start = "npm start"
+
+[env]
+NEXT_PUBLIC_GENKIT_API_URL = "/api/genkit"
+GENKIT_ENV = "production"
+
+[unitTest]
+language = "javascript"
+
+[[ports]]
+localPort = 9002
+externalPort = 8080
+
+[languages.typescript]
+pattern = "**/*.{ts,tsx}"
+
+[languages.nix]
+pattern = "{replit.nix, .replit}"
+
+[debugger]
+support = true
+[debugger.interactive]
+transport = "localhost:9229"
+startCommand = ["npm", "run", "dev"]
+[debugger.interactive.initializeMessage]
+command = "initialize"
+[debugger.interactive.launchMessage]
+command = "launch"
+
+[languages.python]
+pattern = "**/*.py"
+[languages.python.languageServer]
+start = ["pylsp"]
+[nix]
+channel = "stable-23_11"
+[packager]
+packages = [
+  "pkgs.nodejs-20_x",
+  "pkgs.nodePackages_latest.npm",
+  "pkgs.bun",
+  "pkgs.python311Full"
+]
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+name = "web"
+preventsHosting = false
+run = "npm run dev"
+
+[[ports]]
+localPort = 3500
+externalPort = 81
+name = "genkit-ui"
+run = "npm run genkit:watch"
+
+[[ports]]
+localPort = 10000
+externalPort = 82
+name = "genkit-inspector"
+run = "npm run genkit:watch"
+[interpreter]
+[interpreter.command]
+args = [
+  "stderred",
+  "--",
+  "prybar-python",
+  "-q",
+  "-s",
+  "main.py"
+]
