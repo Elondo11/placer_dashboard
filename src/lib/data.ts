@@ -4,27 +4,6 @@ import { smartSearchFilter } from '@/ai/flows/smart-search-filter';
 
 const PAGE_SIZE = 10;
 
-async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[] | null> {
-  try {
-    const aiResult = await smartSearchFilter({
-      question: options.q || '',
-      pois: allPois,
-    });
-    
-    if (aiResult.filteredPois) {
-      const parsedPois = JSON.parse(aiResult.filteredPois);
-      if (Array.isArray(parsedPois)) {
-        const returnedIds = new Set(parsedPois.map(p => p.id));
-        return allPois.filter(p => returnedIds.has(p.id));
-      }
-    }
-    return [];
-  } catch (error) {
-    console.error("AI search failed, falling back to basic search:", error);
-    return null;
-  }
-}
-
 function aggregateTopN(data: POI[], key: keyof POI, valueKey: keyof POI, n: number) {
   const aggregation = data.reduce((acc, poi) => {
     const groupKey = poi[key] as string;
@@ -64,30 +43,23 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   } = options;
 
   let filteredPois: POI[];
-  let aiSearchFailed = false;
 
   if (q) {
-    let aiFiltered = await getAiFilteredPois(options);
-    
-    if (aiFiltered === null) {
-      aiSearchFailed = true;
-      const query = q.toLowerCase();
-      aiFiltered = allPois.filter(poi => 
-        Object.values(poi).some(val => 
-            String(val).toLowerCase().includes(query)
-        )
-      );
-    }
-
-    filteredPois = aiFiltered.filter(poi => {
-      return (
+    const query = q.toLowerCase();
+    filteredPois = allPois.filter(poi => 
+        (
+            poi.name.toLowerCase().includes(query) ||
+            poi.category.toLowerCase().includes(query) ||
+            poi.dma.toLowerCase().includes(query) ||
+            poi.city.toLowerCase().includes(query) ||
+            poi.state.toLowerCase().includes(query)
+        ) &&
         (!dma || poi.dma === dma) &&
         (!category || poi.category === category) &&
         (!city || poi.city === city) &&
         (!state || poi.state === state) &&
         (!status || poi.status === status)
-      )
-    });
+    );
   } else {
     filteredPois = allPois.filter(poi => {
       return (
@@ -154,7 +126,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
       topVenuesByVisits,
     },
     totalPages,
-    aiSearchFailed,
+    aiSearchFailed: false,
   };
 }
 

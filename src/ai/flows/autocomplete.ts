@@ -32,45 +32,60 @@ export async function getAutocompleteSuggestions(input: AutocompleteInput): Prom
   return autocompleteFlow(input);
 }
 
-// To provide better suggestions, we'll give the AI some context on what fields are available.
-const poiFields = ['name', 'chain_name', 'category', 'dma', 'city', 'state'];
-
-const prompt = ai.definePrompt({
-  name: 'autocompletePrompt',
-  input: { schema: AutocompleteInputSchema },
-  output: { schema: AutocompleteOutputSchema },
-  prompt: `You are an autocomplete assistant. Based on the user's partial query, provide a short list of relevant and diverse suggestions (up to 5).
-The suggestions should help the user search a database of Points of Interest.
-
-Available fields for searching are: ${poiFields.join(', ')}.
-
-Examples of good suggestions for the query "wa":
-- suggestion: "Walmart", category: "name"
-- suggestion: "Washington", category: "state"
-- suggestion: "WA", category: "state"
-
-User's partial query: "{{query}}"
-
-Provide a JSON object with a "suggestions" array, where each object has a "suggestion" and "category" field.
-`,
-});
-
 const autocompleteFlow = ai.defineFlow(
   {
     name: 'autocompleteFlow',
     inputSchema: AutocompleteInputSchema,
     outputSchema: AutocompleteOutputSchema,
   },
-  async (input) => {
-    if (input.query.length < 2) {
+  async ({ query }) => {
+    if (query.length < 2) {
       return { suggestions: [] };
     }
-    try {
-      const { output } = await prompt(input);
-      return output || { suggestions: [] };
-    } catch (error) {
-      console.error("Error in autocompleteFlow:", error);
-      return { suggestions: [] };
+
+    const lowerCaseQuery = query.toLowerCase();
+    const suggestions: AutocompleteSuggestion[] = [];
+    const addedSuggestions = new Set<string>();
+
+    const addToSuggestions = (suggestion: string, category: string) => {
+      const key = `${suggestion}|${category}`;
+      if (!addedSuggestions.has(key)) {
+        suggestions.push({ suggestion, category });
+        addedSuggestions.add(key);
+      }
+    };
+
+    for (const poi of allPois) {
+      if (suggestions.length >= 5) break;
+
+      if (poi.name && poi.name.toLowerCase().includes(lowerCaseQuery)) {
+        addToSuggestions(poi.name, 'name');
+      }
+      if (suggestions.length >= 5) break;
+      
+      if (poi.category && poi.category.toLowerCase().includes(lowerCaseQuery)) {
+        addToSuggestions(poi.category, 'category');
+      }
+      if (suggestions.length >= 5) break;
+
+      if (poi.city && poi.city.toLowerCase().includes(lowerCaseQuery)) {
+        addToSuggestions(poi.city, 'city');
+      }
+      if (suggestions.length >= 5) break;
+      
+      if (poi.state && poi.state.toLowerCase().includes(lowerCaseQuery)) {
+        addToSuggestions(poi.state, 'state');
+      }
+       if (suggestions.length >= 5) break;
+
+      if (poi.dma && poi.dma.toLowerCase().includes(lowerCaseQuery)) {
+        addToSuggestions(poi.dma, 'dma');
+      }
     }
+    
+    // Deduplicate and sort
+    const uniqueSuggestions = Array.from(new Set(suggestions.map(s => JSON.stringify(s)))).map(s => JSON.parse(s));
+    
+    return { suggestions: uniqueSuggestions.slice(0, 5) };
   }
 );
