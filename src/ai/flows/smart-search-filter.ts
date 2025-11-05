@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import type { POI } from '@/lib/types';
 
 const SmartSearchFilterInputSchema = z.object({
@@ -51,7 +51,13 @@ const smartSearchFilterFlow = ai.defineFlow(
     outputSchema: SmartSearchFilterOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    try {
+      const {output} = await prompt(input);
+      return output!;
+    } catch (error) {
+      console.error("Error in smartSearchFilterFlow:", error);
+      // Return an empty array of pois as a string
+      return { filteredPois: "[]" };
+    }
   }
 );
