@@ -21,6 +21,8 @@ type FiltersProps = {
     chainName: string;
     dma: string;
     category: string;
+    city: string;
+    state: string;
     isOpen: boolean;
   };
 };
@@ -35,6 +37,8 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const [chainName, setChainName] = useState(initialFilters.chainName);
   const [dma, setDma] = useState(initialFilters.dma);
   const [category, setCategory] = useState(initialFilters.category);
+  const [city, setCity] = useState(initialFilters.city);
+  const [state, setState] = useState(initialFilters.state);
   const [isOpen, setIsOpen] = useState(initialFilters.isOpen);
   
   const [isPending, startTransition] = useTransition();
@@ -49,10 +53,12 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
     if (chainName) params.set('chainName', chainName); else params.delete('chainName');
     if (dma) params.set('dma', dma); else params.delete('dma');
     if (category) params.set('category', category); else params.delete('category');
+    if (city) params.set('city', city); else params.delete('city');
+    if (state) params.set('state', state); else params.delete('state');
     if (isOpen) params.set('isOpen', 'true'); else params.delete('isOpen');
     params.set('page', '1'); // Reset to first page on new filter
     return params.toString();
-  }, [q, chainName, dma, category, isOpen, searchParams]);
+  }, [q, chainName, dma, category, city, state, isOpen, searchParams]);
 
   const handleApplyFilters = () => {
     startTransition(() => {
@@ -68,6 +74,8 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
       setChainName('');
       setDma('');
       setCategory('');
+      setCity('');
+      setState('');
       setIsOpen(false);
       router.push(pathname, { scroll: false });
       setIsAutocompleteOpen(false);
@@ -127,8 +135,8 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
 
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-        <div className="col-span-1 md:col-span-2 lg:col-span-5 relative">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-7">
+        <div className="col-span-1 md:col-span-3 lg:col-span-7 relative">
           <Label htmlFor="smart-search">Smart Search</Label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -199,6 +207,36 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
           </Select>
         </div>
         
+        <div className="space-y-2">
+          <Label htmlFor="city">City</Label>
+          <Select value={city} onValueChange={(value) => setCity(value === 'all' ? '' : value)}>
+            <SelectTrigger id="city">
+              <SelectValue placeholder="All Cities" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Cities</SelectItem>
+              {filterOptions.cities.map(c => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="state">State</Label>
+          <Select value={state} onValueChange={(value) => setState(value === 'all' ? '' : value)}>
+            <SelectTrigger id="state">
+              <SelectValue placeholder="All States" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All States</SelectItem>
+              {filterOptions.states.map(s => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="flex items-end space-x-2">
           <div className="flex items-center space-x-2 pt-2">
             <Switch id="is-open" checked={isOpen} onCheckedChange={setIsOpen} />

@@ -16,6 +16,8 @@ export type FetchPoisOptions = {
   chainName?: string;
   dma?: string;
   category?: string;
+  city?: string;
+  state?: string;
   isOpen?: boolean;
   q?: string;
 };
@@ -24,4 +26,6 @@ export type FilterOptions = {
   chains: string[];
   dmas: string[];
   categories: string[];
+  cities: string[];
+  states: string[];
 };

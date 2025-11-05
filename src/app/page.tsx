@@ -19,6 +19,8 @@ export default async function DashboardPage({
   const chainName = typeof searchParams.chainName === 'string' ? searchParams.chainName : '';
   const dma = typeof searchParams.dma === 'string' ? searchParams.dma : '';
   const category = typeof searchParams.category === 'string' ? searchParams.category : '';
+  const city = typeof searchParams.city === 'string' ? searchParams.city : '';
+  const state = typeof searchParams.state === 'string' ? searchParams.state : '';
   const isOpen = searchParams.isOpen === 'true';
 
   const filterOptions = getFilterOptions();
@@ -29,10 +31,12 @@ export default async function DashboardPage({
     chainName,
     dma,
     category,
+    city,
+    state,
     isOpen,
   });
 
-  const initialFilters = { q, chainName, dma, category, isOpen };
+  const initialFilters = { q, chainName, dma, category, city, state, isOpen };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">

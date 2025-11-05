@@ -43,6 +43,8 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     chainName, 
     dma, 
     category, 
+    city,
+    state,
     isOpen,
     q 
   } = options;
@@ -58,7 +60,9 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
       return (
         (!chainName || poi.chain_name === chainName) &&
         (!dma || poi.dma === dma) &&
-        (!category || poi.category === category)
+        (!category || poi.category === category) &&
+        (!city || poi.city === city) &&
+        (!state || poi.state === state)
       )
     });
     
@@ -71,6 +75,8 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
         (!chainName || poi.chain_name === chainName) &&
         (!dma || poi.dma === dma) &&
         (!category || poi.category === category) &&
+        (!city || poi.city === city) &&
+        (!state || poi.state === state) &&
         (!isOpen || poi.is_open === isOpen)
       );
     });
@@ -98,6 +104,8 @@ export function getFilterOptions(): FilterOptions {
   const chains = [...new Set(allPois.map(poi => poi.chain_name).filter(Boolean))].sort();
   const dmas = [...new Set(allPois.map(poi => poi.dma).filter(Boolean))].sort();
   const categories = [...new Set(allPois.map(poi => poi.category).filter(Boolean))].sort();
+  const cities = [...new Set(allPois.map(poi => poi.city).filter(Boolean))].sort();
+  const states = [...new Set(allPois.map(poi => poi.state).filter(Boolean))].sort();
   
-  return { chains, dmas, categories };
+  return { chains, dmas, categories, cities, states };
 }
