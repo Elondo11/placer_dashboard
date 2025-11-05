@@ -62,12 +62,15 @@ const autocompleteFlow = ai.defineFlow(
     outputSchema: AutocompleteOutputSchema,
   },
   async (input) => {
-    // For a more robust solution, this could also perform a direct search on the JSON data
-    // and combine results with the AI suggestions. For this case, we'll rely on the AI.
     if (input.query.length < 2) {
       return { suggestions: [] };
     }
-    const { output } = await prompt(input);
-    return output || { suggestions: [] };
+    try {
+      const { output } = await prompt(input);
+      return output || { suggestions: [] };
+    } catch (error) {
+      console.error("Error in autocompleteFlow:", error);
+      return { suggestions: [] };
+    }
   }
 );
