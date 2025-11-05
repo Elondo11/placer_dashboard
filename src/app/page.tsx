@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
-import { Users, Store } from 'lucide-react';
+import { Users, Store, BarChart } from 'lucide-react';
+import Link from 'next/link';
 import { fetchPois, getFilterOptions } from '@/lib/data';
 import { Header } from '@/components/dashboard/header';
 import { Filters } from '@/components/dashboard/filters';
 import { PoiTable } from '@/components/dashboard/poi-table';
 import { StatCard } from '@/components/dashboard/stat-card';
-import { PieChartCard } from '@/components/dashboard/pie-chart-card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export default async function DashboardPage({
 
   const filterOptions = getFilterOptions();
   
-  const { pois, stats, charts, totalPages } = await fetchPois({
+  const { pois, stats, totalPages } = await fetchPois({
     page,
     limit,
     q,
@@ -45,26 +46,27 @@ export default async function DashboardPage({
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <Header />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            title="Total Venues"
-            value={stats.totalVenues.toLocaleString()}
-            Icon={Store}
-          />
-          <StatCard
-            title="Total Foot Traffic"
-            value={stats.totalVisits.toLocaleString()}
-            Icon={Users}
-          />
+        <div className="flex items-center justify-between">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+              <StatCard
+                title="Total Venues"
+                value={stats.totalVenues.toLocaleString()}
+                Icon={Store}
+              />
+              <StatCard
+                title="Total Foot Traffic"
+                value={stats.totalVisits.toLocaleString()}
+                Icon={Users}
+              />
+            </div>
+            <Link href={{ pathname: '/charts', query: searchParams }}>
+              <Button>
+                  <BarChart className="h-4 w-4 mr-2" />
+                  View Charts
+              </Button>
+            </Link>
         </div>
         
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-           <PieChartCard title="Venues by Status" data={charts.venuesByStatus} />
-           <PieChartCard title="Top 5 States by Sales" data={charts.topStatesBySales} valueType="currency" />
-           <PieChartCard title="Top 5 Cities by Sales" data={charts.topCitiesBySales} valueType="currency" />
-           <PieChartCard title="Top 5 States by Visits" data={charts.topStatesByVisits} valueType="number" />
-           <PieChartCard title="Top 5 Cities by Visits" data={charts.topCitiesByVisits} valueType="number" />
-        </div>
 
         <Suspense fallback={<Skeleton className="h-48 w-full" />}>
           <Filters filterOptions={filterOptions} initialFilters={initialFilters} />

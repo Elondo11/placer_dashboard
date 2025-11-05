@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Building2 } from 'lucide-react';
 
 export function Header() {
@@ -5,8 +6,10 @@ export function Header() {
     <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-screen-2xl items-center">
         <div className="mr-4 flex items-center">
-          <Building2 className="h-6 w-6 mr-2 text-primary" />
-          <h1 className="text-lg font-bold">Venue Insights Dashboard</h1>
+          <Link href="/" className="flex items-center">
+            <Building2 className="h-6 w-6 mr-2 text-primary" />
+            <h1 className="text-lg font-bold">Venue Insights Dashboard</h1>
+          </Link>
         </div>
       </div>
     </header>

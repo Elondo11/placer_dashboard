@@ -28,6 +28,11 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
   const totalValue = React.useMemo(() => {
     return data.reduce((sum, item) => sum + item.value, 0);
   }, [data]);
+  
+  // Data for the pie chart itself (excludes "Other")
+  const chartData = React.useMemo(() => {
+    return data.filter(item => item.name !== 'Other');
+  }, [data]);
 
   const valueFormatter = React.useCallback((value: number) => {
     switch(valueType) {
@@ -87,7 +92,7 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
                     }}
                   />
                   <Pie
-                    data={data}
+                    data={chartData}
                     dataKey="value"
                     nameKey="name"
                     cx="50%"
@@ -97,7 +102,7 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
                     paddingAngle={2}
                     strokeWidth={0}
                   >
-                    {data.map((entry, index) => (
+                    {chartData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
@@ -111,7 +116,7 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: COLORS[index % COLORS.length] }}
                   />
-                  <span className="truncate text-muted-foreground">{entry.name}</span>
+                  <span className="text-muted-foreground">{entry.name}</span>
                   <span className="ml-auto font-medium">{valueFormatter(entry.value)}</span>
                 </div>
               ))}

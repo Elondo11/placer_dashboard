@@ -126,9 +126,9 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   const topCitiesByVisits = aggregateTopN(filteredPois, 'city', 'visits', 5);
 
 
-  // Apply pagination AFTER calculating stats
-  const totalPages = Math.ceil(totalVenues / limit);
-  const paginatedPois = filteredPois.slice((page - 1) * limit, page * limit);
+  // Apply pagination AFTER calculating stats (if limit is not -1)
+  const totalPages = limit > 0 ? Math.ceil(totalVenues / limit) : 1;
+  const paginatedPois = limit > 0 ? filteredPois.slice((page - 1) * limit, page * limit) : filteredPois;
 
   return {
     pois: paginatedPois as POI[],
