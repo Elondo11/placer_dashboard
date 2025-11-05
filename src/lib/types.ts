@@ -28,3 +28,11 @@ export type FilterOptions = {
   cities: string[];
   states: string[];
 };
+
+export type ChartData = {
+  venuesByStatus: { name: string; value: number }[];
+  topStatesBySales: { name: string; value: number }[];
+  topCitiesBySales: { name: string; value: number }[];
+  topStatesByVisits: { name: string; value: number }[];
+  topCitiesByVisits: { name: string; value: number }[];
+}

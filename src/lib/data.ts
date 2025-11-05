@@ -6,19 +6,14 @@ const PAGE_SIZE = 10;
 
 async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
   try {
-    // The AI flow now requires the full dataset to filter from.
     const aiResult = await smartSearchFilter({
       question: options.q || '',
-      pois: allPois, // Pass the entire dataset to the AI
+      pois: allPois,
     });
     
     if (aiResult.filteredPois) {
-      // The AI is expected to return a stringified JSON array of POI objects.
       const parsedPois = JSON.parse(aiResult.filteredPois);
       if (Array.isArray(parsedPois)) {
-        // We can't fully trust the AI output, so we should validate it.
-        // For this exercise, we'll assume the structure is correct.
-        // We also need to find the matching full objects from our source of truth.
         const returnedIds = new Set(parsedPois.map(p => p.id));
         return allPois.filter(p => returnedIds.has(p.id));
       }
@@ -26,7 +21,6 @@ async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
     return [];
   } catch (error) {
     console.error("Error processing AI search filter:", error);
-    // In case of an AI error (e.g., parsing, network), fall back to a simple text search.
     const query = (options.q || '').toLowerCase();
     return allPois.filter(poi => 
         Object.values(poi).some(val => 
@@ -35,6 +29,31 @@ async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
     );
   }
 }
+
+function aggregateTopN(data: POI[], key: keyof POI, valueKey: keyof POI, n: number) {
+  const aggregation = data.reduce((acc, poi) => {
+    const groupKey = poi[key] as string;
+    if (groupKey) {
+      acc[groupKey] = (acc[groupKey] || 0) + (poi[valueKey] as number);
+    }
+    return acc;
+  }, {} as Record<string, number>);
+
+  const sorted = Object.entries(aggregation)
+    .sort(([, a], [, b]) => b - a);
+
+  const topN = sorted.slice(0, n);
+  const otherTotal = sorted.slice(n).reduce((sum, [, value]) => sum + value, 0);
+
+  const chartData = topN.map(([name, value]) => ({ name, value }));
+
+  if (sorted.length > n) {
+    chartData.push({ name: 'Other', value: otherTotal });
+  }
+
+  return chartData;
+}
+
 
 export async function fetchPois(options: FetchPoisOptions = {}) {
   const { 
@@ -52,10 +71,8 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   let filteredPois: POI[];
 
   if (q) {
-    // If there's a smart search query, use the AI flow.
     let aiFiltered = await getAiFilteredPois(options);
     
-    // The AI might not respect the other filters, so we apply them here as a safeguard.
     aiFiltered = aiFiltered.filter(poi => {
       return (
         (!dma || poi.dma === dma) &&
@@ -68,7 +85,6 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     
     filteredPois = aiFiltered;
   } else {
-    // Standard filtering logic
     filteredPois = allPois.filter(poi => {
       return (
         (!dma || poi.dma === dma) &&
@@ -94,9 +110,21 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   }
 
 
-  // Calculate summary stats AFTER filtering
+  // Calculate summary stats and chart data AFTER filtering
   const totalVenues = filteredPois.length;
   const totalVisits = filteredPois.reduce((sum, poi) => sum + poi.visits, 0);
+
+  const statusDistribution = filteredPois.reduce((acc, poi) => {
+    acc[poi.status] = (acc[poi.status] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const venuesByStatus = Object.entries(statusDistribution).map(([name, value]) => ({ name, value }));
+  const topStatesBySales = aggregateTopN(filteredPois, 'state', 'sales', 5);
+  const topCitiesBySales = aggregateTopN(filteredPois, 'city', 'sales', 5);
+  const topStatesByVisits = aggregateTopN(filteredPois, 'state', 'visits', 5);
+  const topCitiesByVisits = aggregateTopN(filteredPois, 'city', 'visits', 5);
+
 
   // Apply pagination AFTER calculating stats
   const totalPages = Math.ceil(totalVenues / limit);
@@ -107,6 +135,13 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     stats: {
       totalVenues,
       totalVisits,
+    },
+    charts: {
+      venuesByStatus,
+      topStatesBySales,
+      topCitiesBySales,
+      topStatesByVisits,
+      topCitiesByVisits,
     },
     totalPages,
   };

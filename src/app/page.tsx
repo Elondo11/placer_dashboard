@@ -5,6 +5,7 @@ import { Header } from '@/components/dashboard/header';
 import { Filters } from '@/components/dashboard/filters';
 import { PoiTable } from '@/components/dashboard/poi-table';
 import { StatCard } from '@/components/dashboard/stat-card';
+import { PieChartCard } from '@/components/dashboard/pie-chart-card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function DashboardPage({
 
   const filterOptions = getFilterOptions();
   
-  const { pois, stats, totalPages } = await fetchPois({
+  const { pois, stats, charts, totalPages } = await fetchPois({
     page,
     limit,
     q,
@@ -39,6 +40,22 @@ export default async function DashboardPage({
   });
 
   const initialFilters = { q, dma, category, city, state, status, sort };
+
+  const currencyFormatter = (value: number) => new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    compactDisplay: 'short',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  }).format(value);
+
+  const numberFormatter = (value: number) => new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    compactDisplay: 'short',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  }).format(value);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -57,6 +74,14 @@ export default async function DashboardPage({
           />
         </div>
         
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+           <PieChartCard title="Venues by Status" data={charts.venuesByStatus} />
+           <PieChartCard title="Top 5 States by Sales" data={charts.topStatesBySales} valueFormatter={currencyFormatter} />
+           <PieChartCard title="Top 5 Cities by Sales" data={charts.topCitiesBySales} valueFormatter={currencyFormatter} />
+           <PieChartCard title="Top 5 States by Visits" data={charts.topStatesByVisits} valueFormatter={numberFormatter} />
+           <PieChartCard title="Top 5 Cities by Visits" data={charts.topCitiesByVisits} valueFormatter={numberFormatter} />
+        </div>
+
         <Suspense fallback={<Skeleton className="h-48 w-full" />}>
           <Filters filterOptions={filterOptions} initialFilters={initialFilters} />
         </Suspense>
