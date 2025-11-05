@@ -1,0 +1,8 @@
+
+channel = "stable-23.11"
+
+[nix]
+enabled = true
+# The nix.channel is now deprecated and this value is read from the top-level channel field.
+# It is preserved here for compatibility with older implementations.
+channel = "stable-23-11"
