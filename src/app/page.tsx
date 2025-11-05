@@ -41,6 +41,7 @@ export default async function DashboardPage({
   });
 
   const initialFilters = { q, dma, category, city, state, status, sort };
+  const chartLinkQuery = { q, dma, category, city, state, status };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -59,7 +60,7 @@ export default async function DashboardPage({
                 Icon={Users}
               />
             </div>
-            <Link href={{ pathname: '/charts', query: searchParams }}>
+            <Link href={{ pathname: '/charts', query: chartLinkQuery }}>
               <Button>
                   <BarChart className="h-4 w-4 mr-2" />
                   View Charts
