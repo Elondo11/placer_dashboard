@@ -10,17 +10,16 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { POI } from '@/lib/types';
 
 const SmartSearchFilterInputSchema = z.object({
   question: z.string().describe('The user question to filter POIs.'),
-  chainName: z.string().optional().describe('The chain name to filter by.'),
-  dma: z.string().optional().describe('The DMA to filter by.'),
-  category: z.string().optional().describe('The category to filter by.'),
+  pois: z.array(z.any()).describe('The full list of POIs to filter from.'),
 });
 export type SmartSearchFilterInput = z.infer<typeof SmartSearchFilterInputSchema>;
 
 const SmartSearchFilterOutputSchema = z.object({
-  filteredPois: z.string().describe('A filtered list of POIs based on the user question.'),
+  filteredPois: z.string().describe('A stringified JSON array of POIs based on the user question.'),
 });
 export type SmartSearchFilterOutput = z.infer<typeof SmartSearchFilterOutputSchema>;
 
@@ -34,14 +33,14 @@ const prompt = ai.definePrompt({
   output: {schema: SmartSearchFilterOutputSchema},
   prompt: `You are a helpful assistant designed to filter a list of Points of Interest (POIs) based on a user's question. The POIs have the following attributes: name, chain_name, category, dma, city, state, visits, and is_open.
 
-  Based on the user's question, return a stringified JSON array of the POIs that match the question. Consider the chain_name, dma, and category filters if they are present.
+  Based on the user's question, return a stringified JSON array of the POIs that match the question from the provided list.
 
   User Question: {{{question}}}
-  Chain Name Filter: {{{chainName}}}
-  DMA Filter: {{{dma}}}
-  Category Filter: {{{category}}}
+  
+  Available POIs:
+  {{{json pois}}}
 
-  Return a stringified JSON array of POIs that match the question, and filters.
+  Return a stringified JSON array of POIs that match the question.
   `,
 });
 

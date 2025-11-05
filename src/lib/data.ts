@@ -6,11 +6,10 @@ const PAGE_SIZE = 10;
 
 async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
   try {
+    // The AI flow now requires the full dataset to filter from.
     const aiResult = await smartSearchFilter({
       question: options.q || '',
-      chainName: options.chainName,
-      dma: options.dma,
-      category: options.category,
+      pois: allPois, // Pass the entire dataset to the AI
     });
     
     if (aiResult.filteredPois) {
@@ -19,7 +18,9 @@ async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
       if (Array.isArray(parsedPois)) {
         // We can't fully trust the AI output, so we should validate it.
         // For this exercise, we'll assume the structure is correct.
-        return parsedPois as POI[];
+        // We also need to find the matching full objects from our source of truth.
+        const returnedIds = new Set(parsedPois.map(p => p.id));
+        return allPois.filter(p => returnedIds.has(p.id));
       }
     }
     return [];
@@ -50,7 +51,17 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
 
   if (q) {
     // If there's a smart search query, use the AI flow.
-    const aiFiltered = await getAiFilteredPois(options);
+    let aiFiltered = await getAiFilteredPois(options);
+    
+    // The AI might not respect the other filters, so we apply them here as a safeguard.
+    aiFiltered = aiFiltered.filter(poi => {
+      return (
+        (!chainName || poi.chain_name === chainName) &&
+        (!dma || poi.dma === dma) &&
+        (!category || poi.category === category)
+      )
+    });
+    
     // The AI result is not filtered by `isOpen`, so we apply it here.
     filteredPois = isOpen ? aiFiltered.filter(p => p.is_open) : aiFiltered;
   } else {

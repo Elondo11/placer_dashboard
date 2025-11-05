@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import { Search, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import type { FilterOptions } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { getAutocompleteSuggestions } from '@/ai/flows/autocomplete';
+import { Autocomplete } from './autocomplete';
 
 type FiltersProps = {
   filterOptions: FilterOptions;
@@ -34,37 +36,45 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const [dma, setDma] = useState(initialFilters.dma);
   const [category, setCategory] = useState(initialFilters.category);
   const [isOpen, setIsOpen] = useState(initialFilters.isOpen);
-  const [isPending, setIsPending] = useState(false);
+  
+  const [isPending, startTransition] = useTransition();
+
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
+  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
 
   const createQueryString = useCallback(() => {
-    const params = new URLSearchParams();
-    if (q) params.set('q', q);
-    if (chainName) params.set('chainName', chainName);
-    if (dma) params.set('dma', dma);
-    if (category) params.set('category', category);
-    if (isOpen) params.set('isOpen', 'true');
+    const params = new URLSearchParams(searchParams);
+    if (q) params.set('q', q); else params.delete('q');
+    if (chainName) params.set('chainName', chainName); else params.delete('chainName');
+    if (dma) params.set('dma', dma); else params.delete('dma');
+    if (category) params.set('category', category); else params.delete('category');
+    if (isOpen) params.set('isOpen', 'true'); else params.delete('isOpen');
     params.set('page', '1'); // Reset to first page on new filter
     return params.toString();
-  }, [q, chainName, dma, category, isOpen]);
+  }, [q, chainName, dma, category, isOpen, searchParams]);
 
   const handleApplyFilters = () => {
-    setIsPending(true);
-    const queryString = createQueryString();
-    router.push(`${pathname}?${queryString}`, { scroll: false });
+    startTransition(() => {
+      const queryString = createQueryString();
+      router.push(`${pathname}?${queryString}`, { scroll: false });
+      setIsAutocompleteOpen(false);
+    });
   };
   
   const handleClearFilters = () => {
-    setIsPending(true);
-    setQ('');
-    setChainName('');
-    setDma('');
-    setCategory('');
-    setIsOpen(false);
-    router.push(pathname, { scroll: false });
+    startTransition(() => {
+      setQ('');
+      setChainName('');
+      setDma('');
+      setCategory('');
+      setIsOpen(false);
+      router.push(pathname, { scroll: false });
+      setIsAutocompleteOpen(false);
+    });
   };
-  
+
   useEffect(() => {
-    setIsPending(false);
     const error = searchParams.get('error');
     if(error){
       toast({
@@ -75,10 +85,50 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
     }
   }, [searchParams, toast]);
 
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (q.length < 2) {
+        setSuggestions([]);
+        setIsAutocompleteOpen(false);
+        return;
+      }
+      setIsFetchingSuggestions(true);
+      try {
+        const result = await getAutocompleteSuggestions({ query: q });
+        setSuggestions(result.suggestions);
+        setIsAutocompleteOpen(result.suggestions.length > 0);
+      } catch (error) {
+        console.error("Error fetching autocomplete suggestions:", error);
+        setSuggestions([]);
+        setIsAutocompleteOpen(false);
+      } finally {
+        setIsFetchingSuggestions(false);
+      }
+    };
+
+    const debounce = setTimeout(() => {
+      fetchSuggestions();
+    }, 300); // Debounce requests by 300ms
+
+    return () => clearTimeout(debounce);
+  }, [q]);
+
+  const handleSuggestionSelect = (suggestion: string) => {
+    setQ(suggestion);
+    setIsAutocompleteOpen(false);
+    // Optionally, trigger search immediately on selection
+    startTransition(() => {
+      const params = new URLSearchParams(searchParams);
+      params.set('q', suggestion);
+      params.set('page', '1');
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    });
+  };
+
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-        <div className="col-span-1 md:col-span-2 lg:col-span-5">
+        <div className="col-span-1 md:col-span-2 lg:col-span-5 relative">
           <Label htmlFor="smart-search">Smart Search</Label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -88,7 +138,18 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
               className="pl-10"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleApplyFilters()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleApplyFilters();
+                if (e.key === 'Escape') setIsAutocompleteOpen(false);
+              }}
+              onFocus={() => setIsAutocompleteOpen(q.length > 1 && suggestions.length > 0)}
+              onBlur={() => setTimeout(() => setIsAutocompleteOpen(false), 100)} // Delay to allow click on suggestions
+              autoComplete="off"
+            />
+             <Autocomplete
+              suggestions={suggestions}
+              onSelect={handleSuggestionSelect}
+              isOpen={isAutocompleteOpen}
             />
           </div>
         </div>
