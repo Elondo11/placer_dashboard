@@ -6,7 +6,7 @@ import uuid
 # --- Configuration ---
 # The path to your input CSV file.
 # The script assumes the CSV has a header row with the following columns:
-# name, chain_name, category, dma, city, state, visits, is_open
+# name, chain_name, category, dma, city, state_name, visits, is_open
 CSV_FILE_PATH = 'data.csv'
 
 # The path to the output JSON file that the application will use.
@@ -27,7 +27,16 @@ def process_csv():
 
     try:
         with open(CSV_FILE_PATH, mode='r', encoding='utf-8') as csvfile:
-            reader = csv.DictReader(csvfile)
+            # Sniff to detect the delimiter
+            try:
+                dialect = csv.Sniffer().sniff(csvfile.read(1024), delimiters=',\t;')
+                csvfile.seek(0)
+                reader = csv.DictReader(csvfile, dialect=dialect)
+            except csv.Error:
+                print("Warning: Could not detect CSV dialect, falling back to comma delimiter.")
+                csvfile.seek(0)
+                reader = csv.DictReader(csvfile)
+
             
             for index, row in enumerate(reader):
                 try:
@@ -39,7 +48,7 @@ def process_csv():
                         "category": row.get('category', '').strip(),
                         "dma": row.get('dma', '').strip(),
                         "city": row.get('city', '').strip(),
-                        "state": row.get('state', '').strip(),
+                        "state": row.get('state_name', '').strip(), # Corrected from 'state' to 'state_name'
                         "visits": int(row.get('visits', 0)),
                         "is_open": convert_to_bool(row.get('is_open', 'false'))
                     }
