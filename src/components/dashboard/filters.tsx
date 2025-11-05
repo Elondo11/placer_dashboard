@@ -92,85 +92,23 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
     }
   }, [aiSearchFailed, toast]);
 
-  useEffect(() => {
-    const fetchSuggestions = async () => {
-      if (q.length < 2) {
-        setSuggestions([]);
-        setIsAutocompleteOpen(false);
-        return;
-      }
-      setIsFetchingSuggestions(true);
-      try {
-        const result = await getAutocompleteSuggestions({ query: q });
-        setSuggestions(result.suggestions);
-        setIsAutocompleteOpen(result.suggestions.length > 0);
-      } catch (error) {
-        console.error("Error fetching autocomplete suggestions:", error);
-        setSuggestions([]);
-        setIsAutocompleteOpen(false);
-      } finally {
-        setIsFetchingSuggestions(false);
-      }
-    };
-
-    const debounce = setTimeout(() => {
-      fetchSuggestions();
-    }, 300); // Debounce requests by 300ms
-
-    return () => clearTimeout(debounce);
-  }, [q]);
-
-  const handleSuggestionSelect = (suggestion: string) => {
-    setQ(suggestion);
-    setIsAutocompleteOpen(false);
-    // Optionally, trigger search immediately on selection
-    startTransition(() => {
-      const params = new URLSearchParams(searchParams);
-      params.set('q', suggestion);
-      params.set('page', '1');
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
-    });
-  };
-
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-7">
-        <div className="col-span-1 md:col-span-3 lg:col-span-7 relative">
-          <Label htmlFor="smart-search">Smart Search</Label>
+        <div className="space-y-2">
+          <Label htmlFor="name-search">Name</Label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              id="smart-search"
-              placeholder="e.g., 'Show me open Walmarts in Texas'"
+              id="name-search"
+              placeholder="Search by name..."
               className="pl-10"
               value={q}
-              onChange={(e) => {
-                setQ(e.target.value)
-                if (e.target.value.length > 1) {
-                  setIsAutocompleteOpen(true);
-                } else {
-                  setIsAutocompleteOpen(false);
-                }
-              }}
+              onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleApplyFilters();
-                if (e.key === 'Escape') setIsAutocompleteOpen(false);
-              }}
-              onFocus={() => {
-                if (q.length > 1 && suggestions.length > 0) {
-                  setIsAutocompleteOpen(true);
-                }
-              }}
-              onBlur={() => {
-                // Delay closing to allow for click events on suggestions
-                setTimeout(() => setIsAutocompleteOpen(false), 150);
               }}
               autoComplete="off"
-            />
-             <Autocomplete
-              suggestions={suggestions}
-              onSelect={handleSuggestionSelect}
-              isOpen={isAutocompleteOpen}
             />
           </div>
         </div>
@@ -265,16 +203,15 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
             </SelectContent>
           </Select>
         </div>
-
-        <div className="flex items-end space-x-2">
-          <Button onClick={handleApplyFilters} disabled={isPending} className="w-full bg-primary hover:bg-primary/90">
+      </div>
+       <div className="flex justify-end space-x-2 pt-4">
+          <Button onClick={handleApplyFilters} disabled={isPending} className="bg-primary hover:bg-primary/90">
             {isPending ? 'Filtering...' : 'Apply Filters'}
           </Button>
           <Button onClick={handleClearFilters} variant="outline" disabled={isPending}>
-            <X className="h-4 w-4" />
+            Clear
           </Button>
         </div>
-      </div>
     </div>
   );
 }
