@@ -29,7 +29,7 @@ export default async function DashboardPage({
 
   const filterOptions = getFilterOptions();
   
-  const { pois, stats, totalPages } = await fetchPois({
+  const { pois, stats, totalPages, aiSearchFailed } = await fetchPois({
     page,
     limit,
     q,
@@ -100,7 +100,7 @@ export default async function DashboardPage({
         
 
         <Suspense fallback={<Skeleton className="h-48 w-full" />}>
-          <Filters filterOptions={filterOptions} initialFilters={initialFilters} />
+          <Filters filterOptions={filterOptions} initialFilters={initialFilters} aiSearchFailed={aiSearchFailed} />
         </Suspense>
 
         <Suspense fallback={<Skeleton className="h-96 w-full" />}>

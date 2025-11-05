@@ -24,9 +24,10 @@ type FiltersProps = {
     status: string;
     sort: string;
   };
+  aiSearchFailed?: boolean;
 };
 
-export function Filters({ filterOptions, initialFilters }: FiltersProps) {
+export function Filters({ filterOptions, initialFilters, aiSearchFailed }: FiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -82,15 +83,14 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   };
 
   useEffect(() => {
-    const error = searchParams.get('error');
-    if(error){
+    if (aiSearchFailed) {
       toast({
         variant: 'destructive',
-        title: "Search Error",
-        description: "Could not perform AI search. Falling back to basic search.",
+        title: "AI Search Failed",
+        description: "Could not perform AI search due to an error. Falling back to basic text search.",
       });
     }
-  }, [searchParams, toast]);
+  }, [aiSearchFailed, toast]);
 
   useEffect(() => {
     const fetchSuggestions = async () => {

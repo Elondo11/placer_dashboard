@@ -4,7 +4,7 @@ import { smartSearchFilter } from '@/ai/flows/smart-search-filter';
 
 const PAGE_SIZE = 10;
 
-async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
+async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[] | null> {
   try {
     const aiResult = await smartSearchFilter({
       question: options.q || '',
@@ -20,13 +20,8 @@ async function getAiFilteredPois(options: FetchPoisOptions): Promise<POI[]> {
     }
     return [];
   } catch (error) {
-    console.error("Error processing AI search filter:", error);
-    const query = (options.q || '').toLowerCase();
-    return allPois.filter(poi => 
-        Object.values(poi).some(val => 
-            String(val).toLowerCase().includes(query)
-        )
-    );
+    console.error("AI search failed, falling back to basic search:", error);
+    return null;
   }
 }
 
@@ -69,11 +64,22 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   } = options;
 
   let filteredPois: POI[];
+  let aiSearchFailed = false;
 
   if (q) {
     let aiFiltered = await getAiFilteredPois(options);
     
-    aiFiltered = aiFiltered.filter(poi => {
+    if (aiFiltered === null) {
+      aiSearchFailed = true;
+      const query = q.toLowerCase();
+      aiFiltered = allPois.filter(poi => 
+        Object.values(poi).some(val => 
+            String(val).toLowerCase().includes(query)
+        )
+      );
+    }
+
+    filteredPois = aiFiltered.filter(poi => {
       return (
         (!dma || poi.dma === dma) &&
         (!category || poi.category === category) &&
@@ -82,8 +88,6 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
         (!status || poi.status === status)
       )
     });
-    
-    filteredPois = aiFiltered;
   } else {
     filteredPois = allPois.filter(poi => {
       return (
@@ -150,6 +154,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
       topVenuesByVisits,
     },
     totalPages,
+    aiSearchFailed,
   };
 }
 

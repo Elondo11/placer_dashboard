@@ -57,8 +57,7 @@ const smartSearchFilterFlow = ai.defineFlow(
       return output!;
     } catch (error) {
       console.error("Error in smartSearchFilterFlow:", error);
-      // Return an empty array of pois as a string
-      return { filteredPois: "[]" };
+      throw error;
     }
   }
 );

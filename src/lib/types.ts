@@ -22,6 +22,18 @@ export type FetchPoisOptions = {
   sort?: string;
 };
 
+export type FetchPoisResult = {
+  pois: POI[];
+  stats: {
+    totalVenues: number;
+    totalVisits: number;
+    totalSales: number;
+  };
+  charts: ChartData;
+  totalPages: number;
+  aiSearchFailed?: boolean;
+}
+
 export type FilterOptions = {
   dmas: string[];
   categories: string[];
