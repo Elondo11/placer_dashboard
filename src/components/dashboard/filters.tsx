@@ -2,7 +2,7 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useTransition } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,8 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { FilterOptions } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { getAutocompleteSuggestions, type AutocompleteSuggestion } from '@/ai/flows/autocomplete';
-import { Autocomplete } from './autocomplete';
 
 type FiltersProps = {
   filterOptions: FilterOptions;
@@ -43,10 +41,6 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   
   const [isPending, startTransition] = useTransition();
 
-  const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([]);
-  const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
-  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
-
   const createQueryString = useCallback(() => {
     const params = new URLSearchParams(searchParams);
     if (q) params.set('q', q); else params.delete('q');
@@ -61,7 +55,6 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   }, [q, dma, category, city, state, status, sort, searchParams]);
 
   const handleApplyFilters = () => {
-    setIsAutocompleteOpen(false);
     startTransition(() => {
       const queryString = createQueryString();
       router.push(`${pathname}?${queryString}`, { scroll: false });
@@ -69,7 +62,6 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   };
   
   const handleClearFilters = () => {
-    setIsAutocompleteOpen(false);
     startTransition(() => {
       setQ('');
       setDma('');
@@ -94,11 +86,11 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
 
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-7">
+      <div className="grid grid-cols-1 gap-4">
         <div className="space-y-2">
           <Label htmlFor="name-search">Name</Label>
           <div className="relative">
-             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="name-search"
               placeholder="Search by name..."
@@ -112,86 +104,86 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
             />
           </div>
         </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <div className="space-y-2">
+            <Label htmlFor="dma">DMA</Label>
+            <Select value={dma} onValueChange={(value) => setDma(value === 'all' ? '' : value)}>
+              <SelectTrigger id="dma">
+                <SelectValue placeholder="All DMAs" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All DMAs</SelectItem>
+                {filterOptions.dmas.map(d => (
+                  <SelectItem key={d} value={d}>{d}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="dma">DMA</Label>
-          <Select value={dma} onValueChange={(value) => setDma(value === 'all' ? '' : value)}>
-            <SelectTrigger id="dma">
-              <SelectValue placeholder="All DMAs" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All DMAs</SelectItem>
-              {filterOptions.dmas.map(d => (
-                <SelectItem key={d} value={d}>{d}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="category">Category</Label>
+            <Select value={category} onValueChange={(value) => setCategory(value === 'all' ? '' : value)}>
+              <SelectTrigger id="category">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {filterOptions.categories.map(cat => (
+                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="city">City</Label>
+            <Select value={city} onValueChange={(value) => setCity(value === 'all' ? '' : value)}>
+              <SelectTrigger id="city">
+                <SelectValue placeholder="All Cities" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Cities</SelectItem>
+                {filterOptions.cities.map(c => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="category">Category</Label>
-          <Select value={category} onValueChange={(value) => setCategory(value === 'all' ? '' : value)}>
-            <SelectTrigger id="category">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {filterOptions.categories.map(cat => (
-                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="space-y-2">
+            <Label htmlFor="state">State</Label>
+            <Select value={state} onValueChange={(value) => setState(value === 'all' ? '' : value)}>
+              <SelectTrigger id="state">
+                <SelectValue placeholder="All States" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All States</SelectItem>
+                {filterOptions.states.map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select value={status} onValueChange={(value) => setStatus(value === 'all' ? '' : value)}>
+              <SelectTrigger id="status">
+                <SelectValue placeholder="Any Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Any Status</SelectItem>
+                <SelectItem value="Open">Open</SelectItem>
+                <SelectItem value="Closed">Closed</SelectItem>
+                <SelectItem value="Unknown">Unknown</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="city">City</Label>
-          <Select value={city} onValueChange={(value) => setCity(value === 'all' ? '' : value)}>
-            <SelectTrigger id="city">
-              <SelectValue placeholder="All Cities" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Cities</SelectItem>
-              {filterOptions.cities.map(c => (
-                <SelectItem key={c} value={c}>{c}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="state">State</Label>
-          <Select value={state} onValueChange={(value) => setState(value === 'all' ? '' : value)}>
-            <SelectTrigger id="state">
-              <SelectValue placeholder="All States" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All States</SelectItem>
-              {filterOptions.states.map(s => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="status">Status</Label>
-          <Select value={status} onValueChange={(value) => setStatus(value === 'all' ? '' : value)}>
-            <SelectTrigger id="status">
-              <SelectValue placeholder="Any Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Any Status</SelectItem>
-              <SelectItem value="Open">Open</SelectItem>
-              <SelectItem value="Closed">Closed</SelectItem>
-              <SelectItem value="Unknown">Unknown</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
         <div className="space-y-2">
           <Label htmlFor="sort">Sort By</Label>
           <Select value={sort} onValueChange={(value) => setSort(value === 'default' ? '' : value)}>
-            <SelectTrigger id="sort">
+            <SelectTrigger id="sort" className='lg:w-1/5 md:w-1/2'>
               <SelectValue placeholder="Default" />
             </SelectTrigger>
             <SelectContent>
