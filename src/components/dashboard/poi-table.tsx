@@ -14,10 +14,10 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { POI } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { Label } from '@/components/ui/label';
 
 type PoiTableProps = {
   pois: POI[];
@@ -31,6 +31,8 @@ export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [goToPage, setGoToPage] = useState(String(page));
+  const [limitInput, setLimitInput] = useState(String(limit));
+
 
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;
@@ -39,9 +41,12 @@ export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const handleLimitChange = (newLimit: string) => {
+  const handleLimitChange = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const newLimit = Number(limitInput);
+    if (newLimit < 1) return;
     const params = new URLSearchParams(searchParams);
-    params.set('limit', newLimit);
+    params.set('limit', String(newLimit));
     params.set('page', '1'); // Reset to first page when limit changes
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
@@ -129,27 +134,24 @@ export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
             </TableBody>
           </Table>
         </div>
-        {totalPages > 1 && (
+        {totalPages > 0 && (
           <div className="flex items-center justify-between space-x-2 py-4">
-             <div className="flex items-center space-x-2">
-              <span className="text-sm text-muted-foreground">Rows per page</span>
-              <Select value={String(limit)} onValueChange={handleLimitChange}>
-                <SelectTrigger className="h-8 w-[70px]">
-                  <SelectValue placeholder={limit} />
-                </SelectTrigger>
-                <SelectContent side="top">
-                  {[10, 20, 50, 100].map((pageSize) => (
-                    <SelectItem key={pageSize} value={`${pageSize}`}>
-                      {pageSize}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+             <form onSubmit={handleLimitChange} className="flex items-center space-x-2">
+                <Label htmlFor="rows-per-page" className="text-sm text-muted-foreground whitespace-nowrap">Rows per page:</Label>
+                <Input
+                  id="rows-per-page"
+                  type="number"
+                  value={limitInput}
+                  onChange={(e) => setLimitInput(e.target.value)}
+                  className="h-8 w-16"
+                  min="1"
+                />
+              </form>
             <div className="flex items-center space-x-6">
               <form onSubmit={handleGoToPage} className="flex items-center space-x-2">
-                <span className="text-sm text-muted-foreground">Go to page:</span>
+                <Label htmlFor="go-to-page" className="text-sm text-muted-foreground whitespace-nowrap">Go to page:</Label>
                 <Input
+                  id="go-to-page"
                   type="number"
                   value={goToPage}
                   onChange={(e) => setGoToPage(e.target.value)}
