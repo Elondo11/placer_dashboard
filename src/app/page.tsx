@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Users, Store, BarChart, Download } from 'lucide-react';
+import { Users, Store, BarChart, Download, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import { fetchPois, getFilterOptions } from '@/lib/data';
 import { Header } from '@/components/dashboard/header';
@@ -56,12 +56,21 @@ export default async function DashboardPage({
   const initialFilters = { q, dma, category, city, state, status, sort };
   const chartLinkQuery = { q, dma, category, city, state, status };
 
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      notation: 'compact',
+      compactDisplay: 'short',
+    }).format(value);
+  }
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <Header />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div className="flex items-center justify-between">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <StatCard
                 title="Total Venues"
                 value={stats.totalVenues.toLocaleString()}
@@ -71,6 +80,11 @@ export default async function DashboardPage({
                 title="Total Foot Traffic"
                 value={stats.totalVisits.toLocaleString()}
                 Icon={Users}
+              />
+              <StatCard
+                title="Total Sales"
+                value={formatCurrency(stats.totalSales)}
+                Icon={DollarSign}
               />
             </div>
             <div className="flex gap-2">

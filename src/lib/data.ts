@@ -113,6 +113,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   // Calculate summary stats and chart data AFTER filtering
   const totalVenues = filteredPois.length;
   const totalVisits = filteredPois.reduce((sum, poi) => sum + poi.visits, 0);
+  const totalSales = filteredPois.reduce((sum, poi) => sum + poi.sales, 0);
 
   const statusDistribution = filteredPois.reduce((acc, poi) => {
     acc[poi.status] = (acc[poi.status] || 0) + 1;
@@ -137,6 +138,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     stats: {
       totalVenues,
       totalVisits,
+      totalSales,
     },
     charts: {
       venuesByStatus,
