@@ -20,6 +20,7 @@ export default async function DashboardPage({
   const page = typeof searchParams.page === 'string' ? Number(searchParams.page) : 1;
   const limit = typeof searchParams.limit === 'string' ? Number(searchParams.limit) : 10;
   const q = typeof searchParams.q === 'string' ? searchParams.q : '';
+  const name = typeof searchParams.name === 'string' ? searchParams.name : '';
   const dma = typeof searchParams.dma === 'string' ? searchParams.dma : '';
   const category = typeof searchParams.category === 'string' ? searchParams.category : '';
   const city = typeof searchParams.city === 'string' ? searchParams.city : '';
@@ -33,6 +34,7 @@ export default async function DashboardPage({
     page,
     limit,
     q,
+    name,
     dma,
     category,
     city,
@@ -44,6 +46,7 @@ export default async function DashboardPage({
   // Fetch all filtered data for export, without pagination
   const { pois: allFilteredPois } = await fetchPois({
     q,
+    name,
     dma,
     category,
     city,
@@ -53,8 +56,8 @@ export default async function DashboardPage({
     limit: -1
   });
 
-  const initialFilters = { q, dma, category, city, state, status, sort };
-  const chartLinkQuery = { q, dma, category, city, state, status };
+  const initialFilters = { q, name, dma, category, city, state, status, sort };
+  const chartLinkQuery = { q, name, dma, category, city, state, status };
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {

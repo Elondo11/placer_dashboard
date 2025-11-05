@@ -14,6 +14,7 @@ export default async function ChartsPage({
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
   const q = typeof searchParams.q === 'string' ? searchParams.q : '';
+  const name = typeof searchParams.name === 'string' ? searchParams.name : '';
   const dma = typeof searchParams.dma === 'string' ? searchParams.dma : '';
   const category = typeof searchParams.category === 'string' ? searchParams.category : '';
   const city = typeof searchParams.city === 'string' ? searchParams.city : '';
@@ -27,6 +28,7 @@ export default async function ChartsPage({
 
   const { charts } = await fetchPois({
     q,
+    name,
     dma,
     category,
     city,
@@ -35,7 +37,7 @@ export default async function ChartsPage({
     limit: -1 
   });
 
-  const backLinkQuery = { q, dma, category, city, state, status };
+  const backLinkQuery = { q, name, dma, category, city, state, status };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">

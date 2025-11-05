@@ -21,6 +21,7 @@ type FiltersProps = {
     state: string;
     status: string;
     sort: string;
+    name: string;
   };
   aiSearchFailed?: boolean;
 };
@@ -32,6 +33,7 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   const { toast } = useToast();
 
   const [q, setQ] = useState(initialFilters.q);
+  const [name, setName] = useState(initialFilters.name);
   const [dma, setDma] = useState(initialFilters.dma);
   const [category, setCategory] = useState(initialFilters.category);
   const [city, setCity] = useState(initialFilters.city);
@@ -44,6 +46,7 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   const createQueryString = useCallback(() => {
     const params = new URLSearchParams(searchParams);
     if (q) params.set('q', q); else params.delete('q');
+    if (name) params.set('name', name); else params.delete('name');
     if (dma) params.set('dma', dma); else params.delete('dma');
     if (category) params.set('category', category); else params.delete('category');
     if (city) params.set('city', city); else params.delete('city');
@@ -52,7 +55,7 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
     if (sort) params.set('sort', sort); else params.delete('sort');
     params.set('page', '1'); // Reset to first page on new filter
     return params.toString();
-  }, [q, dma, category, city, state, status, sort, searchParams]);
+  }, [q, name, dma, category, city, state, status, sort, searchParams]);
 
   const handleApplyFilters = () => {
     startTransition(() => {
@@ -64,6 +67,7 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   const handleClearFilters = () => {
     startTransition(() => {
       setQ('');
+      setName('');
       setDma('');
       setCategory('');
       setCity('');
@@ -86,14 +90,15 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
 
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
+      <h2 className="text-lg font-semibold mb-2">Search Filter</h2>
       <div className="grid grid-cols-1 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="name-search">Name</Label>
+          <Label htmlFor="name-search">Search</Label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="name-search"
-              placeholder="Search by name..."
+              placeholder="Search across all fields..."
               className="pl-10"
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -104,7 +109,21 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
             />
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+          <div className="space-y-2">
+            <Label htmlFor="name">Name</Label>
+            <Select value={name} onValueChange={(value) => setName(value === 'all' ? '' : value)}>
+              <SelectTrigger id="name">
+                <SelectValue placeholder="All Names" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Names</SelectItem>
+                {filterOptions.names.map(n => (
+                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="dma">DMA</Label>
             <Select value={dma} onValueChange={(value) => setDma(value === 'all' ? '' : value)}>

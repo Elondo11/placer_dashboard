@@ -13,6 +13,7 @@ export type POI = {
 export type FetchPoisOptions = {
   page?: number;
   limit?: number;
+  name?: string;
   dma?: string;
   category?: string;
   city?: string;
@@ -35,6 +36,7 @@ export type FetchPoisResult = {
 }
 
 export type FilterOptions = {
+  names: string[];
   dmas: string[];
   categories: string[];
   cities: string[];

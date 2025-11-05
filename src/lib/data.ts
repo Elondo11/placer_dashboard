@@ -1,6 +1,5 @@
 import type { POI, FetchPoisOptions, FilterOptions } from '@/lib/types';
 import allPois from './pois.json';
-import { smartSearchFilter } from '@/ai/flows/smart-search-filter';
 
 const PAGE_SIZE = 10;
 
@@ -33,6 +32,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   const { 
     page = 1, 
     limit = PAGE_SIZE, 
+    name,
     dma, 
     category, 
     city,
@@ -42,34 +42,30 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     sort
   } = options;
 
-  let filteredPois: POI[];
+  let filteredPois: POI[] = allPois;
 
+  // Apply dropdown filters first
+  filteredPois = filteredPois.filter(poi => {
+    return (
+      (!name || poi.name === name) &&
+      (!dma || poi.dma === dma) &&
+      (!category || poi.category === category) &&
+      (!city || poi.city === city) &&
+      (!state || poi.state === state) &&
+      (!status || poi.status === status)
+    );
+  });
+
+  // Then apply the free-text search on the result
   if (q) {
     const query = q.toLowerCase();
-    filteredPois = allPois.filter(poi => 
-        (
-            poi.name.toLowerCase().includes(query) ||
-            poi.category.toLowerCase().includes(query) ||
-            poi.dma.toLowerCase().includes(query) ||
-            poi.city.toLowerCase().includes(query) ||
-            poi.state.toLowerCase().includes(query)
-        ) &&
-        (!dma || poi.dma === dma) &&
-        (!category || poi.category === category) &&
-        (!city || poi.city === city) &&
-        (!state || poi.state === state) &&
-        (!status || poi.status === status)
+    filteredPois = filteredPois.filter(poi => 
+        poi.name.toLowerCase().includes(query) ||
+        poi.category.toLowerCase().includes(query) ||
+        poi.dma.toLowerCase().includes(query) ||
+        poi.city.toLowerCase().includes(query) ||
+        poi.state.toLowerCase().includes(query)
     );
-  } else {
-    filteredPois = allPois.filter(poi => {
-      return (
-        (!dma || poi.dma === dma) &&
-        (!category || poi.category === category) &&
-        (!city || poi.city === city) &&
-        (!state || poi.state === state) &&
-        (!status || poi.status === status)
-      );
-    });
   }
 
   // Sorting logic
@@ -131,10 +127,11 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
 }
 
 export function getFilterOptions(): FilterOptions {
+  const names = [...new Set(allPois.map(poi => poi.name).filter(Boolean))].sort();
   const dmas = [...new Set(allPois.map(poi => poi.dma).filter(Boolean))].sort();
   const categories = [...new Set(allPois.map(poi => poi.category).filter(Boolean))].sort();
   const cities = [...new Set(allPois.map(poi => poi.city).filter(Boolean))].sort();
   const states = [...new Set(allPois.map(poi => poi.state).filter(Boolean))].sort();
   
-  return { dmas, categories, cities, states };
+  return { names, dmas, categories, cities, states };
 }
