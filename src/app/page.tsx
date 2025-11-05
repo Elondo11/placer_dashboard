@@ -21,6 +21,7 @@ export default async function DashboardPage({
   const city = typeof searchParams.city === 'string' ? searchParams.city : '';
   const state = typeof searchParams.state === 'string' ? searchParams.state : '';
   const status = typeof searchParams.status === 'string' ? searchParams.status : '';
+  const sort = typeof searchParams.sort === 'string' ? searchParams.sort : '';
 
   const filterOptions = getFilterOptions();
   
@@ -32,9 +33,10 @@ export default async function DashboardPage({
     city,
     state,
     status,
+    sort,
   });
 
-  const initialFilters = { q, dma, category, city, state, status };
+  const initialFilters = { q, dma, category, city, state, status, sort };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">

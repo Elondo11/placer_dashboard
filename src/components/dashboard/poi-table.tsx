@@ -44,6 +44,15 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
     }
   };
 
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value);
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -60,6 +69,7 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
                 <TableHead>City</TableHead>
                 <TableHead>State</TableHead>
                 <TableHead className="text-right">Visits (Oct 2023)</TableHead>
+                <TableHead className="text-right">Sales (Oct 2023)</TableHead>
                 <TableHead className="text-center">Status</TableHead>
               </TableRow>
             </TableHeader>
@@ -75,6 +85,9 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
                     <TableCell className="text-right">
                       {poi.visits.toLocaleString()}
                     </TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(poi.sales)}
+                    </TableCell>
                     <TableCell className="text-center">
                       <Badge 
                         variant={poi.status === 'Closed' ? 'destructive' : 'secondary'}
@@ -87,7 +100,7 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
+                  <TableCell colSpan={8} className="h-24 text-center">
                     No results found.
                   </TableCell>
                 </TableRow>

@@ -22,6 +22,7 @@ type FiltersProps = {
     city: string;
     state: string;
     status: string;
+    sort: string;
   };
 };
 
@@ -37,6 +38,7 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const [city, setCity] = useState(initialFilters.city);
   const [state, setState] = useState(initialFilters.state);
   const [status, setStatus] = useState(initialFilters.status);
+  const [sort, setSort] = useState(initialFilters.sort);
   
   const [isPending, startTransition] = useTransition();
 
@@ -52,9 +54,10 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
     if (city) params.set('city', city); else params.delete('city');
     if (state) params.set('state', state); else params.delete('state');
     if (status) params.set('status', status); else params.delete('status');
+    if (sort) params.set('sort', sort); else params.delete('sort');
     params.set('page', '1'); // Reset to first page on new filter
     return params.toString();
-  }, [q, dma, category, city, state, status, searchParams]);
+  }, [q, dma, category, city, state, status, sort, searchParams]);
 
   const handleApplyFilters = () => {
     startTransition(() => {
@@ -72,6 +75,7 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
       setCity('');
       setState('');
       setStatus('');
+      setSort('');
       router.push(pathname, { scroll: false });
       setIsAutocompleteOpen(false);
     });
@@ -130,8 +134,8 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
 
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        <div className="col-span-1 md:col-span-3 lg:col-span-6 relative">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-7">
+        <div className="col-span-1 md:col-span-3 lg:col-span-7 relative">
           <Label htmlFor="smart-search">Smart Search</Label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -228,6 +232,22 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
               <SelectItem value="Open">Open</SelectItem>
               <SelectItem value="Closed">Closed</SelectItem>
               <SelectItem value="Unknown">Unknown</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="sort">Sort By</Label>
+          <Select value={sort} onValueChange={(value) => setSort(value === 'default' ? '' : value)}>
+            <SelectTrigger id="sort">
+              <SelectValue placeholder="Default" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">Default</SelectItem>
+              <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+              <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+              <SelectItem value="sales-desc">Sales (High-Low)</SelectItem>
+              <SelectItem value="sales-asc">Sales (Low-High)</SelectItem>
             </SelectContent>
           </Select>
         </div>

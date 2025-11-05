@@ -47,12 +47,12 @@ def process_csv():
                         # Generate a unique ID for each record
                         "id": row.get('entity_id', f"poi_{uuid.uuid4()}"),
                         "name": row.get('name', '').strip(),
-                        "chain_name": row.get('chain_name', '').strip(),
                         "category": row.get('entity_type', '').strip(),
                         "dma": row.get('dma', '').strip(),
                         "city": row.get('city', '').strip(),
                         "state": row.get('state_name', '').strip(),
                         "visits": int(row.get('foot_traffic', 0) or 0),
+                        "sales": float(row.get('sales', 0) or 0),
                         "status": get_status(row.get('date_opened'), row.get('date_closed'))
                     }
                     pois.append(poi)

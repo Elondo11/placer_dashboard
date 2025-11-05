@@ -45,7 +45,8 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     city,
     state,
     status,
-    q 
+    q,
+    sort
   } = options;
 
   let filteredPois: POI[];
@@ -78,6 +79,20 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
       );
     });
   }
+
+  // Sorting logic
+  if (sort) {
+    if (sort === 'name-asc') {
+      filteredPois.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === 'name-desc') {
+      filteredPois.sort((a, b) => b.name.localeCompare(a.name));
+    } else if (sort === 'sales-asc') {
+      filteredPois.sort((a, b) => a.sales - b.sales);
+    } else if (sort === 'sales-desc') {
+      filteredPois.sort((a, b) => b.sales - a.sales);
+    }
+  }
+
 
   // Calculate summary stats AFTER filtering
   const totalVenues = filteredPois.length;
