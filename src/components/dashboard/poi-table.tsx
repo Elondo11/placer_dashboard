@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
@@ -12,6 +13,8 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { POI } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -19,18 +22,36 @@ import { cn } from '@/lib/utils';
 type PoiTableProps = {
   pois: POI[];
   page: number;
+  limit: number;
   totalPages: number;
 };
 
-export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
+export function PoiTable({ pois, page, limit, totalPages }: PoiTableProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [goToPage, setGoToPage] = useState(String(page));
 
   const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages) return;
     const params = new URLSearchParams(searchParams);
     params.set('page', String(newPage));
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const handleLimitChange = (newLimit: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('limit', newLimit);
+    params.set('page', '1'); // Reset to first page when limit changes
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const handleGoToPage = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const pageNum = Number(goToPage);
+    if (pageNum >= 1 && pageNum <= totalPages) {
+      handlePageChange(pageNum);
+    }
   };
 
   const getStatusClass = (status: POI['status']) => {
@@ -109,28 +130,56 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
           </Table>
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center justify-end space-x-2 py-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePageChange(page - 1)}
-              disabled={page <= 1}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Previous
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              Page {page} of {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePageChange(page + 1)}
-              disabled={page >= totalPages}
-            >
-              Next
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+          <div className="flex items-center justify-between space-x-2 py-4">
+             <div className="flex items-center space-x-2">
+              <span className="text-sm text-muted-foreground">Rows per page</span>
+              <Select value={String(limit)} onValueChange={handleLimitChange}>
+                <SelectTrigger className="h-8 w-[70px]">
+                  <SelectValue placeholder={limit} />
+                </SelectTrigger>
+                <SelectContent side="top">
+                  {[10, 20, 50, 100].map((pageSize) => (
+                    <SelectItem key={pageSize} value={`${pageSize}`}>
+                      {pageSize}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center space-x-6">
+              <form onSubmit={handleGoToPage} className="flex items-center space-x-2">
+                <span className="text-sm text-muted-foreground">Go to page:</span>
+                <Input
+                  type="number"
+                  value={goToPage}
+                  onChange={(e) => setGoToPage(e.target.value)}
+                  className="h-8 w-16"
+                  min="1"
+                  max={totalPages}
+                />
+              </form>
+              <div className="flex items-center space-x-2">
+                <span className="text-sm font-medium">
+                  Page {page} of {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(page - 1)}
+                  disabled={page <= 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(page + 1)}
+                  disabled={page >= totalPages}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           </div>
         )}
       </CardContent>

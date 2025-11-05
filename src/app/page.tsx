@@ -15,6 +15,7 @@ export default async function DashboardPage({
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
   const page = typeof searchParams.page === 'string' ? Number(searchParams.page) : 1;
+  const limit = typeof searchParams.limit === 'string' ? Number(searchParams.limit) : 10;
   const q = typeof searchParams.q === 'string' ? searchParams.q : '';
   const dma = typeof searchParams.dma === 'string' ? searchParams.dma : '';
   const category = typeof searchParams.category === 'string' ? searchParams.category : '';
@@ -27,6 +28,7 @@ export default async function DashboardPage({
   
   const { pois, stats, totalPages } = await fetchPois({
     page,
+    limit,
     q,
     dma,
     category,
@@ -60,7 +62,7 @@ export default async function DashboardPage({
         </Suspense>
 
         <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-          <PoiTable pois={pois} page={page} totalPages={totalPages} />
+          <PoiTable pois={pois} page={page} limit={limit} totalPages={totalPages} />
         </Suspense>
       </main>
     </div>
