@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Users, Store, BarChart } from 'lucide-react';
+import { Users, Store, BarChart, Download } from 'lucide-react';
 import Link from 'next/link';
 import { fetchPois, getFilterOptions } from '@/lib/data';
 import { Header } from '@/components/dashboard/header';
@@ -8,6 +8,7 @@ import { PoiTable } from '@/components/dashboard/poi-table';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { ExportButton } from '@/components/dashboard/export-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +41,18 @@ export default async function DashboardPage({
     sort,
   });
 
+  // Fetch all filtered data for export, without pagination
+  const { pois: allFilteredPois } = await fetchPois({
+    q,
+    dma,
+    category,
+    city,
+    state,
+    status,
+    sort,
+    limit: -1
+  });
+
   const initialFilters = { q, dma, category, city, state, status, sort };
   const chartLinkQuery = { q, dma, category, city, state, status };
 
@@ -60,12 +73,15 @@ export default async function DashboardPage({
                 Icon={Users}
               />
             </div>
-            <Link href={{ pathname: '/charts', query: chartLinkQuery }}>
-              <Button>
-                  <BarChart className="h-4 w-4 mr-2" />
-                  View Charts
-              </Button>
-            </Link>
+            <div className="flex gap-2">
+              <ExportButton data={allFilteredPois} />
+              <Link href={{ pathname: '/charts', query: chartLinkQuery }}>
+                <Button>
+                    <BarChart className="h-4 w-4 mr-2" />
+                    View Charts
+                </Button>
+              </Link>
+            </div>
         </div>
         
 
