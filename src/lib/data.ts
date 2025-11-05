@@ -95,9 +95,9 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
 }
 
 export function getFilterOptions(): FilterOptions {
-  const chains = [...new Set(allPois.map(poi => poi.chain_name))].sort();
-  const dmas = [...new Set(allPois.map(poi => poi.dma))].sort();
-  const categories = [...new Set(allPois.map(poi => poi.category))].sort();
+  const chains = [...new Set(allPois.map(poi => poi.chain_name).filter(Boolean))].sort();
+  const dmas = [...new Set(allPois.map(poi => poi.dma).filter(Boolean))].sort();
+  const categories = [...new Set(allPois.map(poi => poi.category).filter(Boolean))].sort();
   
   return { chains, dmas, categories };
 }
