@@ -1,0 +1,267 @@
+
+[
+  {
+    "id": "poi_1",
+    "name": "Walmart Supercenter #1234",
+    "chain_name": "Walmart",
+    "category": "Big Box",
+    "dma": "Dallas-Ft. Worth, TX",
+    "city": "Dallas",
+    "state": "TX",
+    "visits": 120500,
+    "is_open": true
+  },
+  {
+    "id": "poi_2",
+    "name": "Target Store T-1782",
+    "chain_name": "Target",
+    "category": "Big Box",
+    "dma": "Los Angeles, CA",
+    "city": "Los Angeles",
+    "state": "CA",
+    "visits": 115230,
+    "is_open": true
+  },
+  {
+    "id": "poi_3",
+    "name": "Costco Warehouse #481",
+    "chain_name": "Costco",
+    "category": "Warehouse Club",
+    "dma": "New York, NY",
+    "city": "Brooklyn",
+    "state": "NY",
+    "visits": 250100,
+    "is_open": true
+  },
+  {
+    "id": "poi_4",
+    "name": "The Home Depot #6312",
+    "chain_name": "The Home Depot",
+    "category": "Home Improvement",
+    "dma": "Chicago, IL",
+    "city": "Chicago",
+    "state": "IL",
+    "visits": 98700,
+    "is_open": true
+  },
+  {
+    "id": "poi_5",
+    "name": "Walmart Supercenter #5678",
+    "chain_name": "Walmart",
+    "category": "Big Box",
+    "dma": "Los Angeles, CA",
+    "city": "Anaheim",
+    "state": "CA",
+    "visits": 135000,
+    "is_open": false
+  },
+  {
+    "id": "poi_6",
+    "name": "Lowe's Home Improvement #1984",
+    "chain_name": "Lowe's",
+    "category": "Home Improvement",
+    "dma": "Atlanta, GA",
+    "city": "Atlanta",
+    "state": "GA",
+    "visits": 89000,
+    "is_open": true
+  },
+  {
+    "id": "poi_7",
+    "name": "Target Store T-2101",
+    "chain_name": "Target",
+    "category": "Big Box",
+    "dma": "Dallas-Ft. Worth, TX",
+    "city": "Fort Worth",
+    "state": "TX",
+    "visits": 105000,
+    "is_open": true
+  },
+  {
+    "id": "poi_8",
+    "name": "Costco Warehouse #789",
+    "chain_name": "Costco",
+    "category": "Warehouse Club",
+    "dma": "Seattle-Tacoma, WA",
+    "city": "Seattle",
+    "state": "WA",
+    "visits": 230000,
+    "is_open": true
+  },
+  {
+    "id": "poi_9",
+    "name": "The Home Depot #8543",
+    "chain_name": "The Home Depot",
+    "category": "Home Improvement",
+    "dma": "Los Angeles, CA",
+    "city": "Irvine",
+    "state": "CA",
+    "visits": 95000,
+    "is_open": true
+  },
+  {
+    "id": "poi_10",
+    "name": "Walmart Neighborhood Market #3456",
+    "chain_name": "Walmart",
+    "category": "Grocery",
+    "dma": "Miami-Ft. Lauderdale, FL",
+    "city": "Miami",
+    "state": "FL",
+    "visits": 75000,
+    "is_open": true
+  },
+  {
+    "id": "poi_11",
+    "name": "Target Store T-045",
+    "chain_name": "Target",
+    "category": "Big Box",
+    "dma": "Chicago, IL",
+    "city": "Evanston",
+    "state": "IL",
+    "visits": 99500,
+    "is_open": true
+  },
+  {
+    "id": "poi_12",
+    "name": "Costco Business Center #987",
+    "chain_name": "Costco",
+    "category": "Warehouse Club",
+    "dma": "San Francisco-Oak-San Jose, CA",
+    "city": "South San Francisco",
+    "state": "CA",
+    "visits": 180000,
+    "is_open": true
+  },
+  {
+    "id": "poi_13",
+    "name": "The Home Depot #2345",
+    "chain_name": "The Home Depot",
+    "category": "Home Improvement",
+    "dma": "New York, NY",
+    "city": "Queens",
+    "state": "NY",
+    "visits": 110000,
+    "is_open": false
+  },
+  {
+    "id": "poi_14",
+    "name": "Walmart Supercenter #7890",
+    "chain_name": "Walmart",
+    "category": "Big Box",
+    "dma": "Chicago, IL",
+    "city": "Naperville",
+    "state": "IL",
+    "visits": 118000,
+    "is_open": true
+  },
+  {
+    "id": "poi_15",
+    "name": "Lowe's Home Improvement #5432",
+    "chain_name": "Lowe's",
+    "category": "Home Improvement",
+    "dma": "Dallas-Ft. Worth, TX",
+    "city": "Plano",
+    "state": "TX",
+    "visits": 85000,
+    "is_open": true
+  },
+  {
+    "id": "poi_16",
+    "name": "Target Store T-1122",
+    "chain_name": "Target",
+    "category": "Big Box",
+    "dma": "Seattle-Tacoma, WA",
+    "city": "Bellevue",
+    "state": "WA",
+    "visits": 112000,
+    "is_open": true
+  },
+  {
+    "id": "poi_17",
+    "name": "Costco Warehouse #111",
+    "chain_name": "Costco",
+    "category": "Warehouse Club",
+    "dma": "Los Angeles, CA",
+    "city": "Torrance",
+    "state": "CA",
+    "visits": 260000,
+    "is_open": true
+  },
+  {
+    "id": "poi_18",
+    "name": "Walmart Supercenter #4321",
+    "chain_name": "Walmart",
+    "category": "Big Box",
+    "dma": "Atlanta, GA",
+    "city": "Marietta",
+    "state": "GA",
+    "visits": 125000,
+    "is_open": true
+  },
+  {
+    "id": "poi_19",
+    "name": "The Home Depot #7891",
+    "chain_name": "The Home Depot",
+    "category": "Home Improvement",
+    "dma": "Miami-Ft. Lauderdale, FL",
+    "city": "Fort Lauderdale",
+    "state": "FL",
+    "visits": 92000,
+    "is_open": true
+  },
+  {
+    "id": "poi_20",
+    "name": "Target Store T-3000",
+    "chain_name": "Target",
+    "category": "Big Box",
+    "dma": "New York, NY",
+    "city": "Manhattan",
+    "state": "NY",
+    "visits": 150000,
+    "is_open": true
+  },
+  {
+    "id": "poi_21",
+    "name": "IKEA #123",
+    "chain_name": "IKEA",
+    "category": "Home Furnishings",
+    "dma": "New York, NY",
+    "city": "Brooklyn",
+    "state": "NY",
+    "visits": 130000,
+    "is_open": true
+  },
+  {
+    "id": "poi_22",
+    "name": "IKEA #456",
+    "chain_name": "IKEA",
+    "category": "Home Furnishings",
+    "dma": "Los Angeles, CA",
+    "city": "Burbank",
+    "state": "CA",
+    "visits": 140000,
+    "is_open": true
+  },
+  {
+    "id": "poi_23_closed",
+    "name": "Best Buy #123",
+    "chain_name": "Best Buy",
+    "category": "Electronics",
+    "dma": "Dallas-Ft. Worth, TX",
+    "city": "Frisco",
+    "state": "TX",
+    "visits": 65000,
+    "is_open": false
+  },
+  {
+    "id": "poi_24",
+    "name": "Best Buy #456",
+    "chain_name": "Best Buy",
+    "category": "Electronics",
+    "dma": "Chicago, IL",
+    "city": "Schaumburg",
+    "state": "IL",
+    "visits": 70000,
+    "is_open": true
+  }
+]

@@ -1,0 +1,159 @@
+"use client";
+
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { Search, X } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import type { FilterOptions } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+
+type FiltersProps = {
+  filterOptions: FilterOptions;
+  initialFilters: {
+    q: string;
+    chainName: string;
+    dma: string;
+    category: string;
+    isOpen: boolean;
+  };
+};
+
+export function Filters({ filterOptions, initialFilters }: FiltersProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+
+  const [q, setQ] = useState(initialFilters.q);
+  const [chainName, setChainName] = useState(initialFilters.chainName);
+  const [dma, setDma] = useState(initialFilters.dma);
+  const [category, setCategory] = useState(initialFilters.category);
+  const [isOpen, setIsOpen] = useState(initialFilters.isOpen);
+  const [isPending, setIsPending] = useState(false);
+
+  const createQueryString = useCallback(() => {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (chainName) params.set('chainName', chainName);
+    if (dma) params.set('dma', dma);
+    if (category) params.set('category', category);
+    if (isOpen) params.set('isOpen', 'true');
+    params.set('page', '1'); // Reset to first page on new filter
+    return params.toString();
+  }, [q, chainName, dma, category, isOpen]);
+
+  const handleApplyFilters = () => {
+    setIsPending(true);
+    const queryString = createQueryString();
+    router.push(`${pathname}?${queryString}`, { scroll: false });
+  };
+  
+  const handleClearFilters = () => {
+    setIsPending(true);
+    setQ('');
+    setChainName('');
+    setDma('');
+    setCategory('');
+    setIsOpen(false);
+    router.push(pathname, { scroll: false });
+  };
+  
+  useEffect(() => {
+    setIsPending(false);
+    const error = searchParams.get('error');
+    if(error){
+      toast({
+        variant: 'destructive',
+        title: "Search Error",
+        description: "Could not perform AI search. Falling back to basic search.",
+      });
+    }
+  }, [searchParams, toast]);
+
+  return (
+    <div className="rounded-lg border bg-card p-4 shadow-sm">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="col-span-1 md:col-span-2 lg:col-span-5">
+          <Label htmlFor="smart-search">Smart Search</Label>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="smart-search"
+              placeholder="e.g., 'Show me open Walmarts in Texas'"
+              className="pl-10"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleApplyFilters()}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="chain-name">Chain</Label>
+          <Select value={chainName} onValueChange={setChainName}>
+            <SelectTrigger id="chain-name">
+              <SelectValue placeholder="All Chains" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Chains</SelectItem>
+              {filterOptions.chains.map(chain => (
+                <SelectItem key={chain} value={chain}>{chain}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="dma">DMA</Label>
+          <Select value={dma} onValueChange={setDma}>
+            <SelectTrigger id="dma">
+              <SelectValue placeholder="All DMAs" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All DMAs</SelectItem>
+              {filterOptions.dmas.map(d => (
+                <SelectItem key={d} value={d}>{d}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="category">Category</Label>
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger id="category">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Categories</SelectItem>
+              {filterOptions.categories.map(cat => (
+                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="flex items-end space-x-2">
+          <div className="flex items-center space-x-2 pt-2">
+            <Switch id="is-open" checked={isOpen} onCheckedChange={setIsOpen} />
+            <Label htmlFor="is-open">Open Only</Label>
+          </div>
+        </div>
+
+        <div className="flex items-end space-x-2">
+          <Button onClick={handleApplyFilters} disabled={isPending} className="w-full bg-primary hover:bg-primary/90">
+            {isPending ? 'Filtering...' : 'Apply Filters'}
+          </Button>
+          <Button onClick={handleClearFilters} variant="outline" disabled={isPending}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
