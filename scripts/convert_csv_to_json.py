@@ -7,7 +7,7 @@ import uuid
 # The path to your input CSV file.
 # The script assumes the CSV has a header row with the following columns:
 # name, chain_name, category, dma, city, state, visits, is_open
-CSV_FILE_PATH = 'C:/Users/eolsewer/Downloads/Bigbox Stores Metrics.csv'
+CSV_FILE_PATH = 'data.csv'
 
 # The path to the output JSON file that the application will use.
 JSON_OUTPUT_PATH = 'src/lib/pois.json'
@@ -50,7 +50,7 @@ def process_csv():
 
     except FileNotFoundError:
         print(f"Error: Input file not found at '{CSV_FILE_PATH}'.")
-        print("Please make sure the CSV file exists at that location.")
+        print("Please make sure you have created data.csv in the root and pasted your data into it.")
         return
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
@@ -67,4 +67,3 @@ def process_csv():
 
 if __name__ == '__main__':
     process_csv()
-
