@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import type { FilterOptions } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { getAutocompleteSuggestions, type AutocompleteSuggestion } from '@/ai/flows/autocomplete';
@@ -23,7 +22,7 @@ type FiltersProps = {
     category: string;
     city: string;
     state: string;
-    isOpen: boolean;
+    status: string;
   };
 };
 
@@ -39,7 +38,7 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const [category, setCategory] = useState(initialFilters.category);
   const [city, setCity] = useState(initialFilters.city);
   const [state, setState] = useState(initialFilters.state);
-  const [isOpen, setIsOpen] = useState(initialFilters.isOpen);
+  const [status, setStatus] = useState(initialFilters.status);
   
   const [isPending, startTransition] = useTransition();
 
@@ -55,10 +54,10 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
     if (category) params.set('category', category); else params.delete('category');
     if (city) params.set('city', city); else params.delete('city');
     if (state) params.set('state', state); else params.delete('state');
-    if (isOpen) params.set('isOpen', 'true'); else params.delete('isOpen');
+    if (status) params.set('status', status); else params.delete('status');
     params.set('page', '1'); // Reset to first page on new filter
     return params.toString();
-  }, [q, chainName, dma, category, city, state, isOpen, searchParams]);
+  }, [q, chainName, dma, category, city, state, status, searchParams]);
 
   const handleApplyFilters = () => {
     startTransition(() => {
@@ -76,7 +75,7 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
       setCategory('');
       setCity('');
       setState('');
-      setIsOpen(false);
+      setStatus('');
       router.push(pathname, { scroll: false });
       setIsAutocompleteOpen(false);
     });
@@ -236,12 +235,20 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
             </SelectContent>
           </Select>
         </div>
-
-        <div className="flex items-end space-x-2">
-          <div className="flex items-center space-x-2 pt-2">
-            <Switch id="is-open" checked={isOpen} onCheckedChange={setIsOpen} />
-            <Label htmlFor="is-open">Open Only</Label>
-          </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="status">Status</Label>
+          <Select value={status} onValueChange={(value) => setStatus(value === 'all' ? '' : value)}>
+            <SelectTrigger id="status">
+              <SelectValue placeholder="Any Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Any Status</SelectItem>
+              <SelectItem value="Open">Open</SelectItem>
+              <SelectItem value="Closed">Closed</SelectItem>
+              <SelectItem value="Unknown">Unknown</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex items-end space-x-2">

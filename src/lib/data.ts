@@ -45,7 +45,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     category, 
     city,
     state,
-    isOpen,
+    status,
     q 
   } = options;
 
@@ -62,12 +62,12 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
         (!dma || poi.dma === dma) &&
         (!category || poi.category === category) &&
         (!city || poi.city === city) &&
-        (!state || poi.state === state)
+        (!state || poi.state === state) &&
+        (!status || poi.status === status)
       )
     });
     
-    // The AI result is not filtered by `isOpen`, so we apply it here.
-    filteredPois = isOpen ? aiFiltered.filter(p => p.is_open) : aiFiltered;
+    filteredPois = aiFiltered;
   } else {
     // Standard filtering logic
     filteredPois = allPois.filter(poi => {
@@ -77,7 +77,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
         (!category || poi.category === category) &&
         (!city || poi.city === city) &&
         (!state || poi.state === state) &&
-        (!isOpen || poi.is_open === isOpen)
+        (!status || poi.status === status)
       );
     });
   }
@@ -91,7 +91,7 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   const paginatedPois = filteredPois.slice((page - 1) * limit, page * limit);
 
   return {
-    pois: paginatedPois,
+    pois: paginatedPois as POI[],
     stats: {
       totalVenues,
       totalVisits,

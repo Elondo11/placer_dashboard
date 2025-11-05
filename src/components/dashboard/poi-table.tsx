@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { POI } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 type PoiTableProps = {
   pois: POI[];
@@ -30,6 +31,17 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
     const params = new URLSearchParams(searchParams);
     params.set('page', String(newPage));
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const getStatusClass = (status: POI['status']) => {
+    switch (status) {
+      case 'Open':
+        return 'bg-green-500/20 text-green-500';
+      case 'Closed':
+        return 'bg-red-500/20 text-red-500';
+      default:
+        return 'bg-gray-500/20 text-gray-500';
+    }
   };
 
   return (
@@ -66,10 +78,11 @@ export function PoiTable({ pois, page, totalPages }: PoiTableProps) {
                       {poi.visits.toLocaleString()}
                     </TableCell>
                     <TableCell className="text-center">
-                      <Badge variant={poi.is_open ? 'secondary' : 'destructive'}
-                       className={poi.is_open ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500'}
+                      <Badge 
+                        variant={poi.status === 'Closed' ? 'destructive' : 'secondary'}
+                        className={cn(getStatusClass(poi.status))}
                       >
-                        {poi.is_open ? 'Open' : 'Closed'}
+                        {poi.status}
                       </Badge>
                     </TableCell>
                   </TableRow>

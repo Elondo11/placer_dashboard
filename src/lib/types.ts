@@ -7,7 +7,7 @@ export type POI = {
   city: string;
   state: string;
   visits: number;
-  is_open: boolean;
+  status: 'Open' | 'Closed' | 'Unknown';
 };
 
 export type FetchPoisOptions = {
@@ -18,7 +18,7 @@ export type FetchPoisOptions = {
   category?: string;
   city?: string;
   state?: string;
-  isOpen?: boolean;
+  status?: string;
   q?: string;
 };
 

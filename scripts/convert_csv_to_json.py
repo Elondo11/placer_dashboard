@@ -6,16 +6,20 @@ import uuid
 # --- Configuration ---
 # The path to your input CSV file.
 # The script assumes the CSV has a header row with the following columns:
-# name, chain_name, category, dma, city, state_name, visits, is_open
+# name, chain_name, category, dma, city, state_name, visits, date_opened, date_closed
 CSV_FILE_PATH = 'data.csv'
 
 # The path to the output JSON file that the application will use.
 JSON_OUTPUT_PATH = 'src/lib/pois.json'
 # --- End Configuration ---
 
-def convert_to_bool(value: str) -> bool:
-    """Converts a string to a boolean, case-insensitively."""
-    return value.strip().lower() in ('true', 'yes', '1')
+def get_status(date_opened: str, date_closed: str) -> str:
+    """Determines the store status based on open and closed dates."""
+    if date_closed and date_closed.strip():
+        return "Closed"
+    if date_opened and date_opened.strip():
+        return "Open"
+    return "Unknown"
 
 def process_csv():
     """
@@ -48,9 +52,9 @@ def process_csv():
                         "category": row.get('category', '').strip(),
                         "dma": row.get('dma', '').strip(),
                         "city": row.get('city', '').strip(),
-                        "state": row.get('state_name', '').strip(), # Corrected from 'state' to 'state_name'
-                        "visits": int(row.get('visits', 0)),
-                        "is_open": convert_to_bool(row.get('is_open', 'false'))
+                        "state": row.get('state_name', '').strip(),
+                        "visits": int(row.get('visits', 0) or 0),
+                        "status": get_status(row.get('date_opened'), row.get('date_closed'))
                     }
                     pois.append(poi)
                 except (ValueError, TypeError) as e:
