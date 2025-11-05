@@ -29,7 +29,6 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
     return data.reduce((sum, item) => sum + item.value, 0);
   }, [data]);
   
-  // Data for the pie chart itself (excludes "Other")
   const chartData = React.useMemo(() => {
     return data.filter(item => item.name !== 'Other');
   }, [data]);
@@ -109,14 +108,14 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="grid w-full grid-cols-2 gap-2 text-sm">
+            <div className="flex w-full flex-col gap-2 text-sm">
               {data.map((entry, index) => (
                 <div key={entry.name} className="flex items-center gap-2">
                   <div
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: COLORS[index % COLORS.length] }}
                   />
-                  <span className="text-muted-foreground">{entry.name}</span>
+                  <span className="flex-1 truncate text-muted-foreground">{entry.name}</span>
                   <span className="ml-auto font-medium">{valueFormatter(entry.value)}</span>
                 </div>
               ))}

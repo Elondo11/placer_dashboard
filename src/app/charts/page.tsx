@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { fetchPois } from '@/lib/data';
 import { Header } from '@/components/dashboard/header';
-import { PieChartCard } from '@/components/dashboard/pie-chart-card';
 import { Button } from '@/components/ui/button';
+import { ChartSelector } from '@/components/dashboard/chart-selector';
+import type { ChartData } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ export default async function ChartsPage({
   const city = typeof searchParams.city === 'string' ? searchParams.city : '';
   const state = typeof searchParams.state === 'string' ? searchParams.state : '';
   const status = typeof searchParams.status === 'string' ? searchParams.status : '';
+  const selectedChart = typeof searchParams.chart === 'string' ? searchParams.chart as keyof ChartData : 'venuesByStatus';
   
   const { charts } = await fetchPois({
     q,
@@ -26,7 +28,6 @@ export default async function ChartsPage({
     city,
     state,
     status,
-    // We don't need pagination for chart data, so fetch all
     limit: -1 
   });
 
@@ -42,13 +43,9 @@ export default async function ChartsPage({
           </Link>
           <h1 className="text-xl font-semibold">Data Charts</h1>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-           <PieChartCard title="Venues by Status" data={charts.venuesByStatus} />
-           <PieChartCard title="Top 5 States by Sales" data={charts.topStatesBySales} valueType="currency" />
-           <PieChartCard title="Top 5 Cities by Sales" data={charts.topCitiesBySales} valueType="currency" />
-           <PieChartCard title="Top 5 States by Visits" data={charts.topStatesByVisits} valueType="number" />
-           <PieChartCard title="Top 5 Cities by Visits" data={charts.topCitiesByVisits} valueType="number" />
-        </div>
+        
+        <ChartSelector charts={charts} initialChart={selectedChart} />
+
       </main>
     </div>
   );

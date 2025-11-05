@@ -122,8 +122,10 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   const venuesByStatus = Object.entries(statusDistribution).map(([name, value]) => ({ name, value }));
   const topStatesBySales = aggregateTopN(filteredPois, 'state', 'sales', 5);
   const topCitiesBySales = aggregateTopN(filteredPois, 'city', 'sales', 5);
+  const topVenuesBySales = aggregateTopN(filteredPois, 'name', 'sales', 5);
   const topStatesByVisits = aggregateTopN(filteredPois, 'state', 'visits', 5);
   const topCitiesByVisits = aggregateTopN(filteredPois, 'city', 'visits', 5);
+  const topVenuesByVisits = aggregateTopN(filteredPois, 'name', 'visits', 5);
 
 
   // Apply pagination AFTER calculating stats (if limit is not -1)
@@ -140,8 +142,10 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
       venuesByStatus,
       topStatesBySales,
       topCitiesBySales,
+      topVenuesBySales,
       topStatesByVisits,
       topCitiesByVisits,
+      topVenuesByVisits,
     },
     totalPages,
   };
