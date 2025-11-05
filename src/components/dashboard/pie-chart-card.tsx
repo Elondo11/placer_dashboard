@@ -109,16 +109,20 @@ export function PieChartCard({ title, data, valueType = 'default' }: PieChartCar
               </ResponsiveContainer>
             </div>
             <div className="flex w-full flex-col gap-2 text-sm">
-              {data.map((entry, index) => (
-                <div key={entry.name} className="flex items-center gap-2">
-                  <div
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                  />
-                  <span className="flex-1 truncate text-muted-foreground">{entry.name}</span>
-                  <span className="ml-auto font-medium">{valueFormatter(entry.value)}</span>
-                </div>
-              ))}
+              {data.map((entry, index) => {
+                const percentage = totalValue > 0 ? ((entry.value / totalValue) * 100).toFixed(1) : 0;
+                return (
+                  <div key={entry.name} className="flex items-center gap-2">
+                    <div
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                    />
+                    <span className="flex-1 truncate text-muted-foreground">{entry.name}</span>
+                    <span className="ml-auto font-medium">{valueFormatter(entry.value)}</span>
+                    <span className="w-12 text-right text-muted-foreground">({percentage}%)</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         ) : (

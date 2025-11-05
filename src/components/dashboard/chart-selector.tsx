@@ -2,71 +2,100 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PieChartCard } from './pie-chart-card';
 import type { ChartData } from '@/lib/types';
 import { Card } from '../ui/card';
+import { MultiSelect, type MultiSelectItem } from './multi-select';
+import { Button } from '../ui/button';
 
 type ChartSelectorProps = {
   charts: ChartData;
-  initialChart: keyof ChartData;
+  initialCharts: (keyof ChartData)[];
 };
 
-const chartOptions: { value: keyof ChartData; label: string, valueType?: 'currency' | 'number' }[] = [
+const chartOptions: MultiSelectItem[] = [
   { value: 'venuesByStatus', label: 'Venues by Status' },
-  { value: 'topStatesBySales', label: 'Top 5 States by Sales', valueType: 'currency' },
-  { value: 'topCitiesBySales', label: 'Top 5 Cities by Sales', valueType: 'currency' },
-  { value: 'topVenuesBySales', label: 'Top 5 Venues by Sales', valueType: 'currency' },
-  { value: 'topStatesByVisits', label: 'Top 5 States by Visits', valueType: 'number' },
-  { value: 'topCitiesByVisits', label: 'Top 5 Cities by Visits', valueType: 'number' },
-  { value: 'topVenuesByVisits', label: 'Top 5 Venues by Visits', valueType: 'number' },
+  { value: 'topStatesBySales', label: 'Top 5 States by Sales' },
+  { value: 'topCitiesBySales', label: 'Top 5 Cities by Sales' },
+  { value: 'topVenuesBySales', label: 'Top 5 Venues by Sales' },
+  { value: 'topStatesByVisits', label: 'Top 5 States by Visits' },
+  { value: 'topCitiesByVisits', label: 'Top 5 Cities by Visits' },
+  { value: 'topVenuesByVisits', label: 'Top 5 Venues by Visits' },
 ];
 
-export function ChartSelector({ charts, initialChart }: ChartSelectorProps) {
+const chartValueTypes: Record<keyof ChartData, 'currency' | 'number' | 'default'> = {
+  venuesByStatus: 'number',
+  topStatesBySales: 'currency',
+  topCitiesBySales: 'currency',
+  topVenuesBySales: 'currency',
+  topStatesByVisits: 'number',
+  topCitiesByVisits: 'number',
+  topVenuesByVisits: 'number',
+};
+
+export function ChartSelector({ charts, initialCharts }: ChartSelectorProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [selectedChart, setSelectedChart] = useState(initialChart);
+  const [selectedCharts, setSelectedCharts] = useState<string[]>(initialCharts);
 
-  const handleChartChange = (value: keyof ChartData) => {
-    setSelectedChart(value);
+  const handleChartChange = (selected: string[]) => {
+    setSelectedCharts(selected);
     const params = new URLSearchParams(searchParams);
-    params.set('chart', value);
+    params.delete('chart');
+    selected.forEach(chart => params.append('chart', chart));
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const currentChart = chartOptions.find(opt => opt.value === selectedChart);
-  const chartData = charts[selectedChart];
+  const handleSelectAll = () => {
+    const allChartValues = chartOptions.map(opt => opt.value);
+    handleChartChange(allChartValues);
+  }
 
+  const handleClear = () => {
+    handleChartChange([]);
+  }
+
+  const currentCharts = chartOptions.filter(opt => selectedCharts.includes(opt.value));
+  
   return (
     <div className="grid gap-4">
       <Card>
-        <div className="p-4">
-          <Select onValueChange={handleChartChange} defaultValue={selectedChart}>
-            <SelectTrigger className="w-full md:w-[300px]">
-              <SelectValue placeholder="Select a chart" />
-            </SelectTrigger>
-            <SelectContent>
-              {chartOptions.map(option => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="p-4 flex flex-col md:flex-row gap-4">
+          <MultiSelect
+            items={chartOptions}
+            selected={selectedCharts}
+            onChange={handleChartChange}
+            className="w-full md:w-[300px]"
+            placeholder="Select charts..."
+          />
+          <div className='flex gap-2'>
+            <Button onClick={handleSelectAll}>Select All</Button>
+            <Button variant="outline" onClick={handleClear}>Clear selection</Button>
+          </div>
         </div>
       </Card>
       
-      {currentChart && (
+      {currentCharts.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <div className="md:col-span-1 lg:col-span-1">
-                <PieChartCard
-                    title={currentChart.label}
-                    data={chartData}
-                    valueType={currentChart.valueType || 'default'}
-                />
-            </div>
+          {currentCharts.map(chartOption => {
+              const chartKey = chartOption.value as keyof ChartData;
+              const chartData = charts[chartKey];
+              return (
+                  <div key={chartKey} className="md:col-span-1 lg:col-span-1">
+                      <PieChartCard
+                          title={chartOption.label}
+                          data={chartData}
+                          valueType={chartValueTypes[chartKey]}
+                      />
+                  </div>
+              )
+          })}
         </div>
+      ) : (
+        <Card className="flex items-center justify-center h-64">
+            <p className="text-muted-foreground">Select one or more charts to display.</p>
+        </Card>
       )}
     </div>
   );

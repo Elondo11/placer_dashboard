@@ -19,8 +19,12 @@ export default async function ChartsPage({
   const city = typeof searchParams.city === 'string' ? searchParams.city : '';
   const state = typeof searchParams.state === 'string' ? searchParams.state : '';
   const status = typeof searchParams.status === 'string' ? searchParams.status : '';
-  const selectedChart = typeof searchParams.chart === 'string' ? searchParams.chart as keyof ChartData : 'venuesByStatus';
   
+  const chartParams = searchParams.chart;
+  const selectedCharts = Array.isArray(chartParams) ? chartParams : (typeof chartParams === 'string' ? [chartParams] : []);
+  const initialCharts = selectedCharts.length > 0 ? selectedCharts as (keyof ChartData)[] : ['venuesByStatus' as keyof ChartData];
+
+
   const { charts } = await fetchPois({
     q,
     dma,
@@ -44,7 +48,7 @@ export default async function ChartsPage({
           <h1 className="text-xl font-semibold">Data Charts</h1>
         </div>
         
-        <ChartSelector charts={charts} initialChart={selectedChart} />
+        <ChartSelector charts={charts} initialCharts={initialCharts} />
 
       </main>
     </div>
