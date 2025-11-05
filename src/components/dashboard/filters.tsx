@@ -60,14 +60,15 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   }, [q, dma, category, city, state, status, sort, searchParams]);
 
   const handleApplyFilters = () => {
+    setIsAutocompleteOpen(false);
     startTransition(() => {
       const queryString = createQueryString();
       router.push(`${pathname}?${queryString}`, { scroll: false });
-      setIsAutocompleteOpen(false);
     });
   };
   
   const handleClearFilters = () => {
+    setIsAutocompleteOpen(false);
     startTransition(() => {
       setQ('');
       setDma('');
@@ -77,7 +78,6 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
       setStatus('');
       setSort('');
       router.push(pathname, { scroll: false });
-      setIsAutocompleteOpen(false);
     });
   };
 
@@ -144,13 +144,27 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
               placeholder="e.g., 'Show me open Walmarts in Texas'"
               className="pl-10"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => {
+                setQ(e.target.value)
+                if (e.target.value.length > 1) {
+                  setIsAutocompleteOpen(true);
+                } else {
+                  setIsAutocompleteOpen(false);
+                }
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleApplyFilters();
                 if (e.key === 'Escape') setIsAutocompleteOpen(false);
               }}
-              onFocus={() => setIsAutocompleteOpen(q.length > 1 && suggestions.length > 0)}
-              onBlur={() => setTimeout(() => setIsAutocompleteOpen(false), 100)} // Delay to allow click on suggestions
+              onFocus={() => {
+                if (q.length > 1 && suggestions.length > 0) {
+                  setIsAutocompleteOpen(true);
+                }
+              }}
+              onBlur={() => {
+                // Delay closing to allow for click events on suggestions
+                setTimeout(() => setIsAutocompleteOpen(false), 150);
+              }}
               autoComplete="off"
             />
              <Autocomplete
