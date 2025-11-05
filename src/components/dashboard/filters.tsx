@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition, useRef } from 'react';
 import { Search } from 'lucide-react';
+import { useDebounce } from 'use-debounce';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { FilterOptions } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { getAutocompleteSuggestions, type AutocompleteSuggestion } from '@/ai/flows/autocomplete';
+import { Autocomplete } from './autocomplete';
+
 
 type FiltersProps = {
   filterOptions: FilterOptions;
@@ -43,6 +47,39 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   
   const [isPending, startTransition] = useTransition();
 
+  const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([]);
+  const [isAutocompleteOpen, setAutocompleteOpen] = useState(false);
+  const [debouncedQuery] = useDebounce(q, 300);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (debouncedQuery.length > 1) {
+        try {
+          const result = await getAutocompleteSuggestions({ query: debouncedQuery });
+          setSuggestions(result.suggestions);
+          if (result.suggestions.length > 0) {
+            setAutocompleteOpen(true);
+          }
+        } catch (error) {
+          console.error("Error fetching autocomplete suggestions:", error);
+          setSuggestions([]);
+        }
+      } else {
+        setSuggestions([]);
+        setAutocompleteOpen(false);
+      }
+    };
+
+    fetchSuggestions();
+  }, [debouncedQuery]);
+
+  const handleAutocompleteSelect = (suggestion: string) => {
+    setQ(suggestion);
+    setAutocompleteOpen(false);
+  };
+  
+
   const createQueryString = useCallback(() => {
     const params = new URLSearchParams(searchParams);
     if (q) params.set('q', q); else params.delete('q');
@@ -58,6 +95,7 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
   }, [q, name, dma, category, city, state, status, sort, searchParams]);
 
   const handleApplyFilters = () => {
+    setAutocompleteOpen(false);
     startTransition(() => {
       const queryString = createQueryString();
       router.push(`${pathname}?${queryString}`, { scroll: false });
@@ -98,6 +136,7 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="name-search"
+              ref={searchInputRef}
               placeholder="Search across all fields..."
               className="pl-10"
               value={q}
@@ -105,7 +144,21 @@ export function Filters({ filterOptions, initialFilters, aiSearchFailed }: Filte
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleApplyFilters();
               }}
+              onFocus={() => {
+                if (suggestions.length > 0) {
+                  setAutocompleteOpen(true);
+                }
+              }}
+              onBlur={() => {
+                // Delay hiding suggestions to allow for click events
+                setTimeout(() => setAutocompleteOpen(false), 150);
+              }}
               autoComplete="off"
+            />
+            <Autocomplete 
+              suggestions={suggestions}
+              onSelect={handleAutocompleteSelect}
+              isOpen={isAutocompleteOpen}
             />
           </div>
         </div>
