@@ -1,0 +1,9 @@
+name,chain_name,category,dma,city,state,visits,is_open
+Walmart Supercenter #1234,Walmart,Big Box,"Dallas-Ft. Worth, TX",Dallas,TX,120500,TRUE
+Target Store T-1782,Target,Big Box,"Los Angeles, CA",Los Angeles,CA,115230,TRUE
+Costco Warehouse #481,Costco,Warehouse Club,"New York, NY",Brooklyn,NY,250100,TRUE
+The Home Depot #6312,The Home Depot,Home Improvement,"Chicago, IL",Chicago,IL,98700,TRUE
+Walmart Supercenter #5678,Walmart,Big Box,"Los Angeles, CA",Anaheim,CA,135000,FALSE
+Lowe's Home Improvement #1984,Lowe's,Home Improvement,"Atlanta, GA",Atlanta,GA,89000,TRUE
+IKEA #123,IKEA,Home Furnishings,"New York, NY",Brooklyn,NY,130000,TRUE
+Best Buy #456,Best Buy,Electronics,"Chicago, IL",Schaumburg,IL,70000,TRUE
