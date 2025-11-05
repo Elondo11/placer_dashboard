@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Building2 } from 'lucide-react';
+import { ThemeToggle } from './theme-toggle';
 
 export function Header() {
   return (
@@ -10,6 +11,9 @@ export function Header() {
             <Building2 className="mr-2 h-6 w-6 text-primary" />
             <h1 className="text-lg font-bold">Placer.ai Insights Dashboard</h1>
           </Link>
+        </div>
+        <div className="flex flex-1 items-center justify-end">
+          <ThemeToggle />
         </div>
       </div>
     </header>
