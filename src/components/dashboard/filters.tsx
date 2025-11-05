@@ -95,12 +95,12 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
 
         <div className="space-y-2">
           <Label htmlFor="chain-name">Chain</Label>
-          <Select value={chainName} onValueChange={setChainName}>
+          <Select value={chainName} onValueChange={(value) => setChainName(value === 'all' ? '' : value)}>
             <SelectTrigger id="chain-name">
               <SelectValue placeholder="All Chains" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Chains</SelectItem>
+              <SelectItem value="all">All Chains</SelectItem>
               {filterOptions.chains.map(chain => (
                 <SelectItem key={chain} value={chain}>{chain}</SelectItem>
               ))}
@@ -110,12 +110,12 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
 
         <div className="space-y-2">
           <Label htmlFor="dma">DMA</Label>
-          <Select value={dma} onValueChange={setDma}>
+          <Select value={dma} onValueChange={(value) => setDma(value === 'all' ? '' : value)}>
             <SelectTrigger id="dma">
               <SelectValue placeholder="All DMAs" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All DMAs</SelectItem>
+              <SelectItem value="all">All DMAs</SelectItem>
               {filterOptions.dmas.map(d => (
                 <SelectItem key={d} value={d}>{d}</SelectItem>
               ))}
@@ -125,12 +125,12 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
 
         <div className="space-y-2">
           <Label htmlFor="category">Category</Label>
-          <Select value={category} onValueChange={setCategory}>
+          <Select value={category} onValueChange={(value) => setCategory(value === 'all' ? '' : value)}>
             <SelectTrigger id="category">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {filterOptions.categories.map(cat => (
                 <SelectItem key={cat} value={cat}>{cat}</SelectItem>
               ))}
