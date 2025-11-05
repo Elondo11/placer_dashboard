@@ -21,13 +21,37 @@ type ChartDataItem = {
 type PieChartCardProps = {
   title: string;
   data: ChartDataItem[];
-  valueFormatter?: (value: number) => string;
+  valueType?: 'currency' | 'number' | 'default';
 };
 
-export function PieChartCard({ title, data, valueFormatter = (v) => v.toLocaleString() }: PieChartCardProps) {
+export function PieChartCard({ title, data, valueType = 'default' }: PieChartCardProps) {
   const totalValue = React.useMemo(() => {
     return data.reduce((sum, item) => sum + item.value, 0);
   }, [data]);
+
+  const valueFormatter = React.useCallback((value: number) => {
+    switch(valueType) {
+      case 'currency':
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          notation: 'compact',
+          compactDisplay: 'short',
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1
+        }).format(value);
+      case 'number':
+        return new Intl.NumberFormat('en-US', {
+          notation: 'compact',
+          compactDisplay: 'short',
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1
+        }).format(value);
+      default:
+        return value.toLocaleString();
+    }
+  }, [valueType]);
+
 
   return (
     <Card>
@@ -45,7 +69,7 @@ export function PieChartCard({ title, data, valueFormatter = (v) => v.toLocaleSt
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const item = payload[0].payload;
-                        const percentage = ((item.value / totalValue) * 100).toFixed(1);
+                        const percentage = totalValue > 0 ? ((item.value / totalValue) * 100).toFixed(1) : 0;
                         return (
                           <div className="rounded-lg border bg-background p-2 text-sm shadow-sm">
                             <div className="grid grid-cols-2 gap-2">

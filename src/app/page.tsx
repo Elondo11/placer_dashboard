@@ -41,22 +41,6 @@ export default async function DashboardPage({
 
   const initialFilters = { q, dma, category, city, state, status, sort };
 
-  const currencyFormatter = (value: number) => new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    notation: 'compact',
-    compactDisplay: 'short',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1
-  }).format(value);
-
-  const numberFormatter = (value: number) => new Intl.NumberFormat('en-US', {
-    notation: 'compact',
-    compactDisplay: 'short',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1
-  }).format(value);
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <Header />
@@ -76,10 +60,10 @@ export default async function DashboardPage({
         
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
            <PieChartCard title="Venues by Status" data={charts.venuesByStatus} />
-           <PieChartCard title="Top 5 States by Sales" data={charts.topStatesBySales} valueFormatter={currencyFormatter} />
-           <PieChartCard title="Top 5 Cities by Sales" data={charts.topCitiesBySales} valueFormatter={currencyFormatter} />
-           <PieChartCard title="Top 5 States by Visits" data={charts.topStatesByVisits} valueFormatter={numberFormatter} />
-           <PieChartCard title="Top 5 Cities by Visits" data={charts.topCitiesByVisits} valueFormatter={numberFormatter} />
+           <PieChartCard title="Top 5 States by Sales" data={charts.topStatesBySales} valueType="currency" />
+           <PieChartCard title="Top 5 Cities by Sales" data={charts.topCitiesBySales} valueType="currency" />
+           <PieChartCard title="Top 5 States by Visits" data={charts.topStatesByVisits} valueType="number" />
+           <PieChartCard title="Top 5 Cities by Visits" data={charts.topCitiesByVisits} valueType="number" />
         </div>
 
         <Suspense fallback={<Skeleton className="h-48 w-full" />}>
