@@ -17,7 +17,6 @@ type FiltersProps = {
   filterOptions: FilterOptions;
   initialFilters: {
     q: string;
-    chainName: string;
     dma: string;
     category: string;
     city: string;
@@ -33,7 +32,6 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const { toast } = useToast();
 
   const [q, setQ] = useState(initialFilters.q);
-  const [chainName, setChainName] = useState(initialFilters.chainName);
   const [dma, setDma] = useState(initialFilters.dma);
   const [category, setCategory] = useState(initialFilters.category);
   const [city, setCity] = useState(initialFilters.city);
@@ -49,7 +47,6 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const createQueryString = useCallback(() => {
     const params = new URLSearchParams(searchParams);
     if (q) params.set('q', q); else params.delete('q');
-    if (chainName) params.set('chainName', chainName); else params.delete('chainName');
     if (dma) params.set('dma', dma); else params.delete('dma');
     if (category) params.set('category', category); else params.delete('category');
     if (city) params.set('city', city); else params.delete('city');
@@ -57,7 +54,7 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
     if (status) params.set('status', status); else params.delete('status');
     params.set('page', '1'); // Reset to first page on new filter
     return params.toString();
-  }, [q, chainName, dma, category, city, state, status, searchParams]);
+  }, [q, dma, category, city, state, status, searchParams]);
 
   const handleApplyFilters = () => {
     startTransition(() => {
@@ -70,7 +67,6 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   const handleClearFilters = () => {
     startTransition(() => {
       setQ('');
-      setChainName('');
       setDma('');
       setCategory('');
       setCity('');
@@ -134,8 +130,8 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
 
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-7">
-        <div className="col-span-1 md:col-span-3 lg:col-span-7 relative">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <div className="col-span-1 md:col-span-3 lg:col-span-6 relative">
           <Label htmlFor="smart-search">Smart Search</Label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -159,21 +155,6 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
               isOpen={isAutocompleteOpen}
             />
           </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="chain-name">Chain</Label>
-          <Select value={chainName} onValueChange={(value) => setChainName(value === 'all' ? '' : value)}>
-            <SelectTrigger id="chain-name">
-              <SelectValue placeholder="All Chains" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Chains</SelectItem>
-              {filterOptions.chains.map(chain => (
-                <SelectItem key={chain} value={chain}>{chain}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
 
         <div className="space-y-2">

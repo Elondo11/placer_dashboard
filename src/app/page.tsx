@@ -16,7 +16,6 @@ export default async function DashboardPage({
 }) {
   const page = typeof searchParams.page === 'string' ? Number(searchParams.page) : 1;
   const q = typeof searchParams.q === 'string' ? searchParams.q : '';
-  const chainName = typeof searchParams.chainName === 'string' ? searchParams.chainName : '';
   const dma = typeof searchParams.dma === 'string' ? searchParams.dma : '';
   const category = typeof searchParams.category === 'string' ? searchParams.category : '';
   const city = typeof searchParams.city === 'string' ? searchParams.city : '';
@@ -28,7 +27,6 @@ export default async function DashboardPage({
   const { pois, stats, totalPages } = await fetchPois({
     page,
     q,
-    chainName,
     dma,
     category,
     city,
@@ -36,7 +34,7 @@ export default async function DashboardPage({
     status,
   });
 
-  const initialFilters = { q, chainName, dma, category, city, state, status };
+  const initialFilters = { q, dma, category, city, state, status };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">

@@ -40,7 +40,6 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
   const { 
     page = 1, 
     limit = PAGE_SIZE, 
-    chainName, 
     dma, 
     category, 
     city,
@@ -58,7 +57,6 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     // The AI might not respect the other filters, so we apply them here as a safeguard.
     aiFiltered = aiFiltered.filter(poi => {
       return (
-        (!chainName || poi.chain_name === chainName) &&
         (!dma || poi.dma === dma) &&
         (!category || poi.category === category) &&
         (!city || poi.city === city) &&
@@ -72,7 +70,6 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
     // Standard filtering logic
     filteredPois = allPois.filter(poi => {
       return (
-        (!chainName || poi.chain_name === chainName) &&
         (!dma || poi.dma === dma) &&
         (!category || poi.category === category) &&
         (!city || poi.city === city) &&
@@ -101,11 +98,10 @@ export async function fetchPois(options: FetchPoisOptions = {}) {
 }
 
 export function getFilterOptions(): FilterOptions {
-  const chains = [...new Set(allPois.map(poi => poi.chain_name).filter(Boolean))].sort();
   const dmas = [...new Set(allPois.map(poi => poi.dma).filter(Boolean))].sort();
   const categories = [...new Set(allPois.map(poi => poi.category).filter(Boolean))].sort();
   const cities = [...new Set(allPois.map(poi => poi.city).filter(Boolean))].sort();
   const states = [...new Set(allPois.map(poi => poi.state).filter(Boolean))].sort();
   
-  return { chains, dmas, categories, cities, states };
+  return { dmas, categories, cities, states };
 }

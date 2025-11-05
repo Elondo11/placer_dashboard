@@ -5,8 +5,7 @@ import uuid
 
 # --- Configuration ---
 # The path to your input CSV file.
-# The script assumes the CSV has a header row with the following columns:
-# name, chain_name, sub_category, dma, city, state_name, foot_traffic, date_opened, date_closed
+# The script assumes the CSV has a header row with the specified columns.
 CSV_FILE_PATH = 'data.csv'
 
 # The path to the output JSON file that the application will use.
@@ -49,7 +48,7 @@ def process_csv():
                         "id": row.get('entity_id', f"poi_{uuid.uuid4()}"),
                         "name": row.get('name', '').strip(),
                         "chain_name": row.get('chain_name', '').strip(),
-                        "category": row.get('sub_category', '').strip(),
+                        "category": row.get('entity_type', '').strip(),
                         "dma": row.get('dma', '').strip(),
                         "city": row.get('city', '').strip(),
                         "state": row.get('state_name', '').strip(),
