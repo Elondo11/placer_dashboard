@@ -17,10 +17,16 @@ const AutocompleteInputSchema = z.object({
 });
 export type AutocompleteInput = z.infer<typeof AutocompleteInputSchema>;
 
+const AutocompleteSuggestionSchema = z.object({
+  suggestion: z.string().describe('The autocomplete suggestion.'),
+  category: z.string().describe('The category of the suggestion (e.g., name, state, category).'),
+});
+
 const AutocompleteOutputSchema = z.object({
-  suggestions: z.array(z.string()).describe('A list of autocomplete suggestions.'),
+  suggestions: z.array(AutocompleteSuggestionSchema).describe('A list of autocomplete suggestions with their categories.'),
 });
 export type AutocompleteOutput = z.infer<typeof AutocompleteOutputSchema>;
+export type AutocompleteSuggestion = z.infer<typeof AutocompleteSuggestionSchema>;
 
 export async function getAutocompleteSuggestions(input: AutocompleteInput): Promise<AutocompleteOutput> {
   return autocompleteFlow(input);
@@ -39,13 +45,13 @@ The suggestions should help the user search a database of Points of Interest.
 Available fields for searching are: ${poiFields.join(', ')}.
 
 Examples of good suggestions for the query "wa":
-- "Walmart" (name)
-- "Washington" (state)
-- "WA" (state abbreviation)
+- suggestion: "Walmart", category: "name"
+- suggestion: "Washington", category: "state"
+- suggestion: "WA", category: "state"
 
 User's partial query: "{{query}}"
 
-Provide a JSON object with a "suggestions" array.
+Provide a JSON object with a "suggestions" array, where each object has a "suggestion" and "category" field.
 `,
 });
 

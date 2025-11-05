@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import type { FilterOptions } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { getAutocompleteSuggestions } from '@/ai/flows/autocomplete';
+import { getAutocompleteSuggestions, type AutocompleteSuggestion } from '@/ai/flows/autocomplete';
 import { Autocomplete } from './autocomplete';
 
 type FiltersProps = {
@@ -39,7 +39,7 @@ export function Filters({ filterOptions, initialFilters }: FiltersProps) {
   
   const [isPending, startTransition] = useTransition();
 
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([]);
   const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
 
