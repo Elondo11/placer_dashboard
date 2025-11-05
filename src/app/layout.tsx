@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Venue Insights Dashboard',
+  title: 'Placer.ai Insights Dashboard',
   description: 'A dashboard for analyzing foot traffic at big box stores.',
 };
 
